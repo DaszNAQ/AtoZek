@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ERP – Tổng quan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app">
+        <nav class="sidebar" aria-label="Điều hướng chính">
+            <div class="logo"> AtoZek </div>
+            <a class="nav active" href="#" aria-current="page">Tổng quan</a>
+            <a class="nav" href="#">Bán hàng</a>
+            <a class="nav" href="#">Tồn kho</a>
+            <a class="nav" href="#">Mua hàng</a>
+            <a class="nav" href="#">Nhân sự</a>
+            <a class="nav" href="#">Kế toán</a>
+            <a class="nav" href="#">Báo cáo</a>
+        </nav>
+
+        <main class="main">
+            <header class="topbar">
+                <div class="title">
+                    <h1>Tổng quan</h1>
+                    <div class="muted">Toàn cảnh bán hàng, kho, công nợ và nhân sự</div>
+                </div>
+                <input class="input" type="search" aria-label="Tìm kiếm" placeholder="Tìm đơn, sản phẩm, nhân viên…">
+                <button class="btn primary">+ Tạo đơn hàng</button>
+                <span class="avatar" aria-label="Tài khoản">QT</span>
+            </header>
+
+            <section class="filters" aria-label="Bộ lọc">
+                <div class="segmented" id="range">
+                    <button aria-pressed="false" data-range="today">Hôm nay</button>
+                    <button aria-pressed="false" data-range="7d">7 ngày</button>
+                    <button aria-pressed="true" data-range="month">Tháng này</button>
+                    <button aria-pressed="false" data-range="quarter">Quý này</button>
+                </div>
+                <select class="btn sm" aria-label="Chi nhánh">
+                    <option>Tất cả chi nhánh</option>
+                </select>
+                <span class="spacer"></span>
+                <button class="btn sm">Xuất báo cáo</button>
+            </section>
+
+            <section class="grid kpis" id="kpis" aria-label="Chỉ số chính"></section>
+            <section class="grid two">
+                <article class="card">
+                    <div class="card-head">
+                        <h2>Doanh thu theo ngày</h2>
+                        <div class="legend">
+                            <span><i class="dot" style="background:#2B4FD8"></i>Kỳ này</span>
+                            <span><i class="dot" style="background:#7A8599"></i>Kỳ trước</span>
+                        </div>
+                    </div>
+                    <svg role="img" aria-label="Doanh thu theo ngày" viewBox="0 0 600 215"
+                        style="width:100%;height:230px">
+                        <g stroke="#E1E6EF">
+                            <line x1="40" x2="590" y1="20" y2="20" />
+                            <line x1="40" x2="590" y1="70" y2="70" />
+                            <line x1="40" x2="590" y1="120" y2="120" />
+                            <line x1="40" x2="590" y1="170" y2="170" />
+                        </g>
+                        <polyline points="60,135 148,125 236,120 324,110 412,100 500,95 588,90" fill="none"
+                            stroke="#7A8599" stroke-width="2" stroke-dasharray="5 4" />
+                        <polyline points="60,120 148,95 236,105 324,70 412,80 500,45 588,55" fill="none"
+                            stroke="#2B4FD8" stroke-width="3" stroke-linejoin="round" />
+                        <g font-size="12" fill="#5B6472" text-anchor="middle"><text x="60" y="205">T2</text><text
+                                x="148" y="205">T3</text><text x="236" y="205">T4</text><text x="324"
+                                y="205">T5</text><text x="412" y="205">T6</text><text x="500" y="205">T7</text><text
+                                x="588" y="205">CN</text></g>
+                    </svg>
+                </article>
+
+                <article class="card">
+                    <h2>Doanh thu theo kênh</h2>
+                    <div class="row"><span class="dot" style="background:#14213D"></span><span class="grow">Cửa
+                            hàng</span><span class="muted">[%]</span></div>
+                    <div class="row"><span class="dot" style="background:#2B4FD8"></span><span
+                            class="grow">Online</span><span class="muted">[%]</span></div>
+                    <div class="row"><span class="dot" style="background:#9DB3F2"></span><span class="grow">Đại
+                            lý</span><span class="muted">[%]</span></div>
+                </article>
+            </section>
+            <section class="grid three">
+                <article class="card">
+                    <h2>Sản phẩm bán chạy</h2>
+                    <div class="row"><span class="grow">[Sản phẩm]</span>
+                        <div class="bar"><i style="width:100%"></i></div><span class="muted">[SL]</span>
+                    </div>
+                    <div class="row"><span class="grow">[Sản phẩm]</span>
+                        <div class="bar"><i style="width:80%"></i></div><span class="muted">[SL]</span>
+                    </div>
+                    <div class="row"><span class="grow">[Sản phẩm]</span>
+                        <div class="bar"><i style="width:60%"></i></div><span class="muted">[SL]</span>
+                    </div>
+                </article>
+                <article class="card">
+                    <h2>Cảnh báo tồn kho</h2>
+                    <div class="row"><span class="badge bd">Hết hàng</span><span class="grow">[Sản phẩm] ·
+                            [Kho]</span><a href="#">Nhập hàng</a></div>
+                    <div class="row"><span class="badge wn">Sắp hết</span><span class="grow">[Sản phẩm] · còn
+                            [SL]</span><a href="#">Nhập hàng</a></div>
+                </article>
+                <article class="card">
+                    <h2>Cần xử lý</h2>
+                    <div class="row"><span class="badge in">Duyệt</span><span class="grow">[Số] đơn nghỉ phép chờ
+                            duyệt</span><a href="#">Xem</a></div>
+                    <div class="row"><span class="badge wn">Quá hạn</span><span class="grow">[Số] hoá đơn quá hạn
+                            thu</span><a href="#">Xem</a></div>
+                </article>
+            </section>
+            <section class="card">
+                <div class="card-head">
+                    <h2>Đơn hàng gần đây</h2><a href="#">Xem tất cả</a>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Kênh</th>
+                            <th>Ngày tạo</th>
+                            <th>Trạng thái</th>
+                            <th>Giá trị</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders"></tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
