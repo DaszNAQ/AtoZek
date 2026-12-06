@@ -6,20 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ERP – Tổng quan</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
     <div class="app">
         <nav class="sidebar" aria-label="Điều hướng chính">
-            <div class="logo"> AtoZek </div>
-            <a class="nav active" href="#" aria-current="page">Tổng quan</a>
-            <a class="nav" href="#">Bán hàng</a>
-            <a class="nav" href="#">Tồn kho</a>
-            <a class="nav" href="#">Mua hàng</a>
-            <a class="nav" href="#">Nhân sự</a>
-            <a class="nav" href="#">Kế toán</a>
-            <a class="nav" href="#">Báo cáo</a>
+            <div class="logo">[Tên ERP]</div>
+            <a class="nav active" href="index.html" aria-current="page">Tổng quan</a>
+            <a class="nav" href="sales.html" aria-current="page">Bán hàng</a>
+            <a class="nav" href="inventory.html" aria-current="page">Tồn kho</a>
+            <a class="nav" href="purchases.html" aria-current="page">Mua hàng</a>
+            <a class="nav" href="hr.html" aria-current="page">Nhân sự</a>
+            <a class="nav" href="accounting.html" aria-current="page">Kế toán</a>
+            <a class="nav" href="reports.html" aria-current="page">Báo cáo</a>
         </nav>
 
         <main class="main">
@@ -35,10 +35,10 @@
 
             <section class="filters" aria-label="Bộ lọc">
                 <div class="segmented" id="range">
-                    <button aria-pressed="false" data-range="today">Hôm nay</button>
-                    <button aria-pressed="false" data-range="7d">7 ngày</button>
-                    <button aria-pressed="true" data-range="month">Tháng này</button>
-                    <button aria-pressed="false" data-range="quarter">Quý này</button>
+                    <button aria-pressed="false">Hôm nay</button>
+                    <button aria-pressed="false">7 ngày</button>
+                    <button aria-pressed="true">Tháng này</button>
+                    <button aria-pressed="false">Quý này</button>
                 </div>
                 <select class="btn sm" aria-label="Chi nhánh">
                     <option>Tất cả chi nhánh</option>
@@ -47,7 +47,33 @@
                 <button class="btn sm">Xuất báo cáo</button>
             </section>
 
-            <section class="grid kpis" id="kpis" aria-label="Chỉ số chính"></section>
+            <section class="grid kpis" aria-label="Chỉ số chính">
+                <article class="card">
+                    <div class="muted">Doanh thu</div>
+                    <div class="kpi-value">₫ [số liệu]</div>
+                    <div class="kpi-foot"><span class="badge ok">[±%]</span><span class="muted">so với kỳ trước</span>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="muted">Đơn hàng</div>
+                    <div class="kpi-value">[số]</div>
+                    <div class="kpi-foot"><span class="badge ok">[±%]</span><span class="muted">so với kỳ trước</span>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="muted">Giá trị tồn kho</div>
+                    <div class="kpi-value">₫ [số liệu]</div>
+                    <div class="kpi-foot"><span class="badge wn">[±%]</span><span class="muted">so với kỳ trước</span>
+                    </div>
+                </article>
+                <article class="card">
+                    <div class="muted">Công nợ phải thu</div>
+                    <div class="kpi-value">₫ [số liệu]</div>
+                    <div class="kpi-foot"><span class="badge bd">[±%]</span><span class="muted">so với kỳ trước</span>
+                    </div>
+                </article>
+            </section>
+
             <section class="grid two">
                 <article class="card">
                     <div class="card-head">
@@ -86,6 +112,7 @@
                             lý</span><span class="muted">[%]</span></div>
                 </article>
             </section>
+
             <section class="grid three">
                 <article class="card">
                     <h2>Sản phẩm bán chạy</h2>
@@ -114,6 +141,7 @@
                             thu</span><a href="#">Xem</a></div>
                 </article>
             </section>
+
             <section class="card">
                 <div class="card-head">
                     <h2>Đơn hàng gần đây</h2><a href="#">Xem tất cả</a>
@@ -129,11 +157,45 @@
                             <th>Giá trị</th>
                         </tr>
                     </thead>
-                    <tbody id="orders"></tbody>
+                    <tbody>
+                        <tr>
+                            <td>[#Mã]</td>
+                            <td>[Khách hàng]</td>
+                            <td>[Kênh]</td>
+                            <td>[Ngày]</td>
+                            <td><span class="badge ok">Đã giao</span></td>
+                            <td>₫ [—]</td>
+                        </tr>
+                        <tr>
+                            <td>[#Mã]</td>
+                            <td>[Khách hàng]</td>
+                            <td>[Kênh]</td>
+                            <td>[Ngày]</td>
+                            <td><span class="badge in">Đang xử lý</span></td>
+                            <td>₫ [—]</td>
+                        </tr>
+                        <tr>
+                            <td>[#Mã]</td>
+                            <td>[Khách hàng]</td>
+                            <td>[Kênh]</td>
+                            <td>[Ngày]</td>
+                            <td><span class="badge wn">Chờ thanh toán</span></td>
+                            <td>₫ [—]</td>
+                        </tr>
+                        <tr>
+                            <td>[#Mã]</td>
+                            <td>[Khách hàng]</td>
+                            <td>[Kênh]</td>
+                            <td>[Ngày]</td>
+                            <td><span class="badge bd">Đã huỷ</span></td>
+                            <td>₫ [—]</td>
+                        </tr>
+                    </tbody>
                 </table>
             </section>
         </main>
     </div>
+
     <script src="script.js"></script>
 </body>
 
