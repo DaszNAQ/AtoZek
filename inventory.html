@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP – Tồn kho</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <nav class="sidebar" aria-label="Điều hướng chính">
+    <div class="logo">[Tên ERP]</div>
+    <a class="nav" href="index.html">Tổng quan</a>
+    <a class="nav" href="sales.html">Bán hàng</a>
+    <a class="nav active" href="inventory.html" aria-current="page">Tồn kho</a>
+    <a class="nav" href="purchases.html">Mua hàng</a>
+    <a class="nav" href="hr.html">Nhân sự</a>
+    <a class="nav" href="accounting.html">Kế toán</a>
+    <a class="nav" href="reports.html">Báo cáo</a>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="title">
+        <h1>Tồn kho</h1>
+        <div class="muted">Theo dõi tồn theo kho, cảnh báo mức tối thiểu</div>
+      </div>
+      <input class="input" type="search" aria-label="Tìm kiếm" placeholder="Tìm theo mã SKU, tên sản phẩm…">
+      <button class="btn primary">+ Thêm sản phẩm</button>
+      <span class="avatar" aria-label="Tài khoản">QT</span>
+    </header>
+
+    <section class="grid kpis" aria-label="Tóm tắt">
+      <article class="card"><div class="muted">Tổng SKU</div><div class="kpi-value">[số]</div></article>
+      <article class="card"><div class="muted">Giá trị tồn kho</div><div class="kpi-value">₫ [số liệu]</div></article>
+      <article class="card"><div class="muted">Sắp hết hàng</div><div class="kpi-value">[số]</div></article>
+      <article class="card"><div class="muted">Phiếu chờ xử lý</div><div class="kpi-value">[số]</div></article>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="segmented" id="range">
+          <button aria-pressed="true">Tất cả</button>
+          <button aria-pressed="false">Còn hàng</button>
+          <button aria-pressed="false">Sắp hết</button>
+          <button aria-pressed="false">Hết hàng</button>
+        </div>
+        <span class="spacer"></span>
+        <select class="btn sm" aria-label="Kho"><option>Tất cả kho</option></select>
+        <select class="btn sm" aria-label="Nhóm hàng"><option>Tất cả nhóm hàng</option></select>
+        <button class="btn sm">Nhập kho</button>
+        <button class="btn sm">Xuất kho</button>
+        <button class="btn sm">Kiểm kê</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px"><input type="checkbox" id="check-all" aria-label="Chọn tất cả"></th>
+            <th>Mã SKU</th><th>Sản phẩm</th><th>Kho</th><th>Mức tồn</th>
+            <th>Tối thiểu</th><th>Trạng thái</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="checkbox" class="check-row" aria-label="Chọn sản phẩm"></td>
+            <td><a href="#">[SKU-1]</a></td><td>[Tên sản phẩm]</td><td>[Kho]</td>
+            <td><div class="progress"><div class="bar"><i style="width:80%"></i></div><span class="muted">[SL]</span></div></td>
+            <td>[SL]</td>
+            <td><span class="badge ok">Còn hàng</span></td>
+            <td><button class="btn sm">Điều chỉnh</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" class="check-row" aria-label="Chọn sản phẩm"></td>
+            <td><a href="#">[SKU-2]</a></td><td>[Tên sản phẩm]</td><td>[Kho]</td>
+            <td><div class="progress"><div class="bar"><i style="width:55%"></i></div><span class="muted">[SL]</span></div></td>
+            <td>[SL]</td>
+            <td><span class="badge ok">Còn hàng</span></td>
+            <td><button class="btn sm">Điều chỉnh</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" class="check-row" aria-label="Chọn sản phẩm"></td>
+            <td><a href="#">[SKU-3]</a></td><td>[Tên sản phẩm]</td><td>[Kho]</td>
+            <td><div class="progress"><div class="bar warn"><i style="width:20%"></i></div><span class="muted">[SL]</span></div></td>
+            <td>[SL]</td>
+            <td><span class="badge wn">Sắp hết</span></td>
+            <td><button class="btn sm">Nhập hàng</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" class="check-row" aria-label="Chọn sản phẩm"></td>
+            <td><a href="#">[SKU-4]</a></td><td>[Tên sản phẩm]</td><td>[Kho]</td>
+            <td><div class="progress"><div class="bar low"><i style="width:4%"></i></div><span class="muted">0</span></div></td>
+            <td>[SL]</td>
+            <td><span class="badge bd">Hết hàng</span></td>
+            <td><button class="btn sm">Nhập hàng</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox" class="check-row" aria-label="Chọn sản phẩm"></td>
+            <td><a href="#">[SKU-5]</a></td><td>[Tên sản phẩm]</td><td>[Kho]</td>
+            <td><div class="progress"><div class="bar"><i style="width:70%"></i></div><span class="muted">[SL]</span></div></td>
+            <td>[SL]</td>
+            <td><span class="badge ok">Còn hàng</span></td>
+            <td><button class="btn sm">Điều chỉnh</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <span class="muted">Hiển thị [x]–[y] trên [tổng] sản phẩm</span>
+        <span class="spacer"></span>
+        <button class="btn sm" disabled>Trước</button>
+        <button class="btn sm primary">1</button>
+        <button class="btn sm">2</button>
+        <button class="btn sm">3</button>
+        <button class="btn sm">Sau</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
