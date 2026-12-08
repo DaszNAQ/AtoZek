@@ -1,0 +1,73 @@
+import { h } from '../core/dom.js';
+import { icon } from '../core/icons.js';
+import { emptyState } from './ui.js';
+
+// columns: [{ key, label, sortable, render(row) }]; mỗi dòng cần có `id`.
+export function createDataTable({ columns, rows, pageSize = 10, searchKeys = [], selectable = false }) {
+  const s = { rows, q: '', sortKey: null, dir: 1, page: 1, selected: new Set() };
+  const body = h('div');
+  const search = h('input', {
+    class: 'input', type: 'search', placeholder: 'Tìm kiếm…', 'aria-label': 'Tìm trong bảng',
+    oninput: e => { s.q = e.target.value.trim().toLowerCase(); s.page = 1; render(); },
+  });
+  const el = h('div', { class: 'datatable' }, h('div', { class: 'table-toolbar' }, search), body);
+
+  function filtered() {
+    let list = s.rows.filter(r => !s.q || searchKeys.some(k => String(r[k]).toLowerCase().includes(s.q)));
+    if (s.sortKey) {
+      list = [...list].sort((a, b) =>
+        String(a[s.sortKey]).localeCompare(String(b[s.sortKey]), 'vi', { numeric: true }) * s.dir);
+    }
+    return list;
+  }
+
+  function render() {
+    const focusId = document.activeElement?.dataset?.fid;
+    const list = filtered();
+    const pages = Math.max(1, Math.ceil(list.length / pageSize));
+    s.page = Math.min(s.page, pages);
+    const start = (s.page - 1) * pageSize;
+    const slice = list.slice(start, start + pageSize);
+    const allOn = slice.length > 0 && slice.every(r => s.selected.has(r.id));
+
+    const head = h('tr', {},
+      selectable ? h('th', { scope: 'col', style: 'width:44px' },
+        h('input', { type: 'checkbox', checked: allOn, 'aria-label': 'Chọn tất cả dòng trong trang', 'data-fid': 'all',
+          onchange: e => { slice.forEach(r => (e.target.checked ? s.selected.add(r.id) : s.selected.delete(r.id))); render(); } })) : null,
+      columns.map(c => h('th', {
+        scope: 'col',
+        'aria-sort': s.sortKey === c.key ? (s.dir === 1 ? 'ascending' : 'descending') : null,
+      }, c.sortable
+        ? h('button', { class: 'th-sort', type: 'button', 'data-fid': `sort-${c.key}`,
+            onclick: () => { s.dir = s.sortKey === c.key ? -s.dir : 1; s.sortKey = c.key; render(); } },
+            c.label, icon('sort', 14))
+        : c.label)));
+
+    const trs = slice.map(r => h('tr', { class: s.selected.has(r.id) ? 'is-selected' : '' },
+      selectable ? h('td', {}, h('input', { type: 'checkbox', checked: s.selected.has(r.id), 'aria-label': 'Chọn dòng', 'data-fid': `row-${r.id}`,
+        onchange: e => { e.target.checked ? s.selected.add(r.id) : s.selected.delete(r.id); render(); } })) : null,
+      columns.map(c => h('td', {}, c.render ? c.render(r) : r[c.key]))));
+
+    const table = list.length
+      ? h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'table' }, h('thead', {}, head), h('tbody', {}, trs)))
+      : emptyState({ title: 'Không có dữ liệu', message: s.q ? 'Không có kết quả khớp với từ khoá.' : 'Chưa có bản ghi nào.' });
+
+    const pager = h('div', { class: 'pagination' },
+      h('span', { class: 'muted pagination__info' },
+        list.length ? `${start + 1}–${start + slice.length} / ${list.length}` : '0 / 0',
+        s.selected.size ? ` · Đã chọn ${s.selected.size}` : ''),
+      h('button', { class: 'btn btn--sm', type: 'button', 'data-fid': 'prev', disabled: s.page <= 1, onclick: () => { s.page--; render(); } }, 'Trước'),
+      h('span', {}, `Trang ${s.page}/${pages}`),
+      h('button', { class: 'btn btn--sm', type: 'button', 'data-fid': 'next', disabled: s.page >= pages, onclick: () => { s.page++; render(); } }, 'Sau'));
+
+    body.replaceChildren(table, pager);
+    if (focusId) body.querySelector(`[data-fid="${focusId}"]`)?.focus();
+  }
+
+  render();
+  return {
+    el,
+    setRows(next) { s.rows = next; s.page = 1; render(); },
+    getSelected: () => [...s.selected],
+  };
+}
