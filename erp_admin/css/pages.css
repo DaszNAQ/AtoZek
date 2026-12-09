@@ -1,0 +1,312 @@
+.strong {
+    font-weight: 600
+}
+
+.row.tight {
+    gap: 4px
+}
+
+.plain-list {
+    list-style: none;
+    margin: 0;
+    padding: 0
+}
+
+.def-list {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 8px 16px;
+    margin: 0
+}
+
+.def-list dt {
+    color: var(--muted)
+}
+
+.def-list dd {
+    margin: 0
+}
+
+.list-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #EEF1F6;
+    font-size: 13px
+}
+
+.list-row:last-child {
+    border-bottom: 0
+}
+
+.list-row .grow {
+    flex: 1;
+    min-width: 0
+}
+
+.menu-item--danger {
+    color: var(--danger-ink)
+}
+
+/* Form */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px
+}
+
+.form-grid .full {
+    grid-column: 1/-1
+}
+
+@media (max-width:600px) {
+    .form-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+.modal--wide {
+    width: min(720px, calc(100vw - 32px))
+}
+
+.modal--wide .modal__body {
+    max-height: 70vh;
+    overflow-y: auto
+}
+
+.fieldset {
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 12px;
+    margin: 0 0 var(--sp-4)
+}
+
+.fieldset legend {
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted)
+}
+
+.checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px
+}
+
+.check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary)
+}
+
+/* Thao tác hàng loạt */
+.bulkbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    background: var(--primary-soft);
+    border-radius: var(--r-md)
+}
+
+/* Dashboard */
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--sp-4)
+}
+
+.col-4 {
+    grid-column: span 4
+}
+
+.col-6 {
+    grid-column: span 6
+}
+
+.col-8 {
+    grid-column: span 8
+}
+
+.col-12 {
+    grid-column: span 12
+}
+
+@media (max-width:1100px) {
+
+    .col-4,
+    .col-6,
+    .col-8 {
+        grid-column: span 12
+    }
+}
+
+.chart-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    font-size: 13px
+}
+
+.swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 6px
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 150px 1fr 56px;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    font-size: 13px
+}
+
+.bar-row>:last-child {
+    text-align: right;
+    color: var(--muted)
+}
+
+.bar-track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--line)
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--primary)
+}
+
+/* Vai trò & phân quyền */
+.split {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: var(--sp-4);
+    align-items: start
+}
+
+@media (max-width:900px) {
+    .split {
+        grid-template-columns: 1fr
+    }
+}
+
+.role-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px
+}
+
+.role-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    background: none;
+    text-align: left;
+    cursor: pointer
+}
+
+.role-item:hover {
+    background: #F3F5F9
+}
+
+.role-item[aria-current="true"] {
+    background: var(--primary-soft);
+    border-color: var(--primary)
+}
+
+.perm-module {
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    overflow: hidden
+}
+
+.perm-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: #F8FAFC
+}
+
+.perm-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-height: 40px;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer
+}
+
+.perm-toggle svg {
+    transition: transform .15s
+}
+
+.perm-toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg)
+}
+
+.perm-all {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px
+}
+
+.perm-head input,
+.perm-table input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary)
+}
+
+.perm-table th.c,
+.perm-table td.c {
+    text-align: center
+}
+
+.perm-table tbody th {
+    position: sticky;
+    left: 0;
+    min-width: 220px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+    border-bottom: 1px solid #EEF1F6
+}
+
+.perm-table .perm-sub th,
+.perm-table .perm-sub td {
+    background: #F3F5F9;
+    font-weight: 600
+}
+
+.stack.tight {
+    gap: var(--sp-3)
+}

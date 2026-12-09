@@ -21,6 +21,15 @@ const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
   user: 'M12 12a4 4 0 100-8 4 4 0 000 8M4 21a8 8 0 0116 0',
   sort: 'M8 9l4-4 4 4M8 15l4 4 4-4',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  download: 'M12 3v12M7 10l5 5 5-5M4 21h16',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  copy: 'M9 9h11v11H9zM5 15V4h11',
+  chevron: 'M9 6l6 6-6 6',
+  check: 'M5 12l5 5 9-10',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 100 6 3 3 0 000-6',
+  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 118 0v3',
 };
 
 export function icon(name, size = 18) {

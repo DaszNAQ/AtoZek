@@ -2,6 +2,9 @@ import { findRoute } from './config/nav.js';
 
 // Trang nào chưa đăng ký ở đây sẽ dùng trang giữ chỗ (placeholder).
 const PAGES = {
+  '/dashboard': () => import('./pages/dashboard.js'),
+  '/users': () => import('./pages/users.js'),
+  '/roles': () => import('./pages/roles.js'),
   '/components': () => import('./pages/components.js'),
 };
 

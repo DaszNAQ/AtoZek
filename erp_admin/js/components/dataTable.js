@@ -3,14 +3,14 @@ import { icon } from '../core/icons.js';
 import { emptyState } from './ui.js';
 
 // columns: [{ key, label, sortable, render(row) }]; mỗi dòng cần có `id`.
-export function createDataTable({ columns, rows, pageSize = 10, searchKeys = [], selectable = false }) {
+export function createDataTable({ columns, rows, pageSize = 10, searchKeys = [], selectable = false, toolbarExtra = [], onSelect }) {
   const s = { rows, q: '', sortKey: null, dir: 1, page: 1, selected: new Set() };
   const body = h('div');
   const search = h('input', {
     class: 'input', type: 'search', placeholder: 'Tìm kiếm…', 'aria-label': 'Tìm trong bảng',
     oninput: e => { s.q = e.target.value.trim().toLowerCase(); s.page = 1; render(); },
   });
-  const el = h('div', { class: 'datatable' }, h('div', { class: 'table-toolbar' }, search), body);
+  const el = h('div', { class: 'datatable' }, h('div', { class: 'table-toolbar' }, search, ...toolbarExtra), body);
 
   function filtered() {
     let list = s.rows.filter(r => !s.q || searchKeys.some(k => String(r[k]).toLowerCase().includes(s.q)));
@@ -54,20 +54,29 @@ export function createDataTable({ columns, rows, pageSize = 10, searchKeys = [],
 
     const pager = h('div', { class: 'pagination' },
       h('span', { class: 'muted pagination__info' },
-        list.length ? `${start + 1}–${start + slice.length} / ${list.length}` : '0 / 0',
-        s.selected.size ? ` · Đã chọn ${s.selected.size}` : ''),
+        list.length ? `${start + 1}–${start + slice.length} / ${list.length}` : '0 / 0'),
       h('button', { class: 'btn btn--sm', type: 'button', 'data-fid': 'prev', disabled: s.page <= 1, onclick: () => { s.page--; render(); } }, 'Trước'),
       h('span', {}, `Trang ${s.page}/${pages}`),
       h('button', { class: 'btn btn--sm', type: 'button', 'data-fid': 'next', disabled: s.page >= pages, onclick: () => { s.page++; render(); } }, 'Sau'));
 
     body.replaceChildren(table, pager);
     if (focusId) body.querySelector(`[data-fid="${focusId}"]`)?.focus();
+    onSelect?.([...s.selected]);
   }
 
   render();
   return {
     el,
-    setRows(next) { s.rows = next; s.page = 1; render(); },
+    // Giữ nguyên trang hiện tại, trừ khi truyền { resetPage: true } (ví dụ khi đổi bộ lọc)
+    setRows(next, { resetPage = false } = {}) {
+      s.rows = next;
+      if (resetPage) s.page = 1;
+      const ids = new Set(next.map(r => r.id));
+      s.selected = new Set([...s.selected].filter(i => ids.has(i)));
+      render();
+    },
+    clearSelection() { s.selected.clear(); render(); },
     getSelected: () => [...s.selected],
+    getFiltered: () => filtered(),
   };
 }
