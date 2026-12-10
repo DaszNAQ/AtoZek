@@ -432,15 +432,43 @@ tbody tr:hover {
 }
 
 /* Trang Tồn kho */
-.bar.warn>i{background:#B26A00}
-.bar.low>i{background:#B42323}
+.bar.warn>i {
+    background: #B26A00
+}
+
+.bar.low>i {
+    background: #B42323
+}
 
 /* Trang Nhân sự */
-.person{display:flex;align-items:center;gap:10px}
-.avatar.sm{width:32px;height:32px;flex:none}
+.person {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+.avatar.sm {
+    width: 32px;
+    height: 32px;
+    flex: none
+}
 
 /* Trang Báo cáo */
-.report-card{display:flex;flex-direction:column;gap:6px}
-.report-card h2{margin:0}
-.report-card p{margin:0 0 8px;flex:1}
-.report-card:hover{border-color:var(--brand)}
+.report-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px
+}
+
+.report-card h2 {
+    margin: 0
+}
+
+.report-card p {
+    margin: 0 0 8px;
+    flex: 1
+}
+
+.report-card:hover {
+    border-color: var(--brand)
+}

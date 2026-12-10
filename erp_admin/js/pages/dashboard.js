@@ -3,7 +3,7 @@ import { pageHeader, button, badge, kpiCard, avatar, emptyState } from '../compo
 import { lineChart, CHART_COLORS } from '../components/chart.js';
 import { toast } from '../components/toast.js';
 import { confirmDialog } from '../components/modal.js';
-import { usersStore, rolesStore, activityStore, logAction, resetDemo } from '../data/stores.js';
+import { usersStore, rolesStore, activityStore, modulesStore, logAction, resetDemo } from '../data/stores.js';
 import { DASH } from '../data/mock.js';
 
 const card = (title, cls, ...kids) =>
@@ -29,8 +29,7 @@ export default {
         ['Tổng người dùng', users.length, 'Tất cả tài khoản'],
         ['Đang hoạt động', count('active'), 'Tài khoản đang dùng'],
         ['Ngừng hoạt động', count('inactive'), 'Tài khoản bị vô hiệu'],
-        ['Phân hệ đang bật', `${DASH.modules.active}/${DASH.modules.total}`, 'Dữ liệu mô phỏng'],
-        ['Vai trò', rolesStore.get().length, 'Gồm vai trò hệ thống'],
+        ['Phân hệ đang bật', `${modulesStore.get().filter(m => m.enabled).length}/${modulesStore.get().length}`, 'Theo trang Quản lý phân hệ'],        ['Vai trò', rolesStore.get().length, 'Gồm vai trò hệ thống'],
         ['Chờ phê duyệt', pending.length, 'Tài khoản mới'],
         ['Cảnh báo hệ thống', DASH.alerts.length, 'Dữ liệu mô phỏng'],
       ];

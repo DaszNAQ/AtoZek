@@ -30,6 +30,10 @@ const PATHS = {
   check: 'M5 12l5 5 9-10',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 100 6 3 3 0 000-6',
   lock: 'M6 11h12v9H6zM8 11V8a4 4 0 118 0v3',
+  up: 'M12 19V5M5 12l7-7 7 7',
+  down: 'M12 5v14M19 12l-7 7-7-7',
+  history: 'M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2',
+  upload: 'M12 15V3M7 8l5-5 5 5M4 21h16',
 };
 
 export function icon(name, size = 18) {

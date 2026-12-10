@@ -5,6 +5,10 @@ const PAGES = {
   '/dashboard': () => import('./pages/dashboard.js'),
   '/users': () => import('./pages/users.js'),
   '/roles': () => import('./pages/roles.js'),
+  '/organization': () => import('./pages/organization.js'),
+  '/modules': () => import('./pages/modules.js'),
+  '/master-data': () => import('./pages/master-data.js'),
+  '/workflows': () => import('./pages/workflows.js'),
   '/components': () => import('./pages/components.js'),
 };
 

@@ -29,8 +29,10 @@ export function lineChart({ labels, series, label }) {
   series.forEach((sr, si) => {
     const pts = sr.values.map((v, i) => `${x(i)},${y(v)}`).join(' ');
     if (si === 0) svg.append(s('polygon', { points: `${x(0)},${y(0)} ${pts} ${x(labels.length - 1)},${y(0)}`, fill: CHART_COLORS[0], opacity: 0.1 }));
-    svg.append(s('polyline', { points: pts, fill: 'none', stroke: CHART_COLORS[si], 'stroke-width': si ? 2 : 3,
-      'stroke-linejoin': 'round', ...(si ? { 'stroke-dasharray': '5 4' } : {}) }));
+    svg.append(s('polyline', {
+      points: pts, fill: 'none', stroke: CHART_COLORS[si], 'stroke-width': si ? 2 : 3,
+      'stroke-linejoin': 'round', ...(si ? { 'stroke-dasharray': '5 4' } : {})
+    }));
     sr.values.forEach((v, i) =>
       svg.append(s('circle', { cx: x(i), cy: y(v), r: 3, fill: CHART_COLORS[si] }, s('title', {}, `${sr.name}: ${v}`))));
   });
