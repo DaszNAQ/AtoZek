@@ -9,6 +9,12 @@ const PAGES = {
   '/modules': () => import('./pages/modules.js'),
   '/master-data': () => import('./pages/master-data.js'),
   '/workflows': () => import('./pages/workflows.js'),
+  '/audit-logs': () => import('./pages/audit-logs.js'),
+  '/monitoring': () => import('./pages/monitoring.js'),
+  '/integrations': () => import('./pages/integrations.js'),
+  '/settings': () => import('./pages/settings.js'),
+  '/notification-settings': () => import('./pages/notification-settings.js'),
+  '/documents': () => import('./pages/documents.js'),
   '/components': () => import('./pages/components.js'),
 };
 

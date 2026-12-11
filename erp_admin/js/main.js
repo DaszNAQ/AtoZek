@@ -1,3 +1,4 @@
+import { applyBranding } from './core/branding.js';
 import { h } from './core/dom.js';
 import { createSidebar } from './components/sidebar.js';
 import { createTopbar } from './components/topbar.js';
@@ -21,6 +22,8 @@ function setCollapsed(on) {
   sidebar.setCollapsed(on);
   try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* bỏ qua */ }
 }
+
+applyBranding();
 
 // Desktop: thu gọn/mở rộng. Mobile: mở/đóng ngăn kéo.
 function toggleMenu() {

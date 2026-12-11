@@ -310,3 +310,34 @@
 .stack.tight {
     gap: var(--sp-3)
 }
+
+.filter-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: var(--sp-3) var(--sp-4)
+}
+
+.form-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap
+}
+
+textarea.input {
+    min-height: 140px;
+    padding: 10px 12px;
+    resize: vertical;
+    line-height: 1.5
+}
+
+.preview {
+    white-space: pre-wrap;
+    padding: 12px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-md);
+    background: #F8FAFC
+}

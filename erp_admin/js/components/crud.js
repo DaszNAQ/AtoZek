@@ -21,6 +21,7 @@ const optValues = f => f.options.map(o => (typeof o === 'string' ? o : o.value))
 function valueError(f, v) {
   if (!v) return f.required ? `Thiếu ${f.label}` : '';
   if (f.type === 'email' && !EMAIL.test(v)) return `${f.label} không hợp lệ`;
+  if (f.type === 'url' && !/^https:\/\/\S+$/i.test(v)) return `${f.label} phải bắt đầu bằng https://`;
   if (f.type === 'number' && !(Number.isFinite(Number(v)) && Number(v) >= 0)) return `${f.label} phải là số không âm`;
   if (f.type === 'select' && !optValues(f).includes(v)) return `${f.label} không thuộc danh sách`;
   return '';
