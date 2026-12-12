@@ -34,6 +34,7 @@ function problemsOf(w) {
   if (!w.nodes.some(n => n.type === 'approval')) out.push('Quy trình cần ít nhất một bước phê duyệt.');
   w.nodes.forEach((n, i) => {
     if (n.type === 'approval') {
+      if (n.approvers.some(a => !approvers().some(x => x.value === a))) out.push(`Bước "${n.label}" có vai trò đã bị xoá.`);
       if (!n.approvers.length) out.push(`Bước "${n.label}" chưa có người duyệt.`);
       else if (n.mode === 'single' && n.approvers.length !== 1) out.push(`Bước "${n.label}": chế độ một người duyệt chỉ chọn 1 vai trò.`);
       else if (n.mode !== 'single' && n.approvers.length < 2) out.push(`Bước "${n.label}": duyệt song song cần ít nhất 2 vai trò.`);

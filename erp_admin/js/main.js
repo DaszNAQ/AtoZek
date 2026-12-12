@@ -1,3 +1,6 @@
+import { skeleton, errorState } from './components/ui.js';
+import { toast } from './components/toast.js';
+import { onStorageError, storageAvailable } from './core/store.js';
 import { applyBranding } from './core/branding.js';
 import { h } from './core/dom.js';
 import { createSidebar } from './components/sidebar.js';
@@ -38,11 +41,22 @@ setCollapsed(saved);
 mobile.addEventListener('change', () => app.classList.remove('nav-open'));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') app.classList.remove('nav-open'); });
 
-startRouter(({ path, meta, page }) => {
+const storageWarning = () => toast.show({ type: 'warning', duration: 0, title: 'Không thể lưu dữ liệu',
+  message: 'Trình duyệt đang chặn lưu trữ cục bộ. Thay đổi sẽ mất khi tải lại trang.' });
+onStorageError(storageWarning);
+if (!storageAvailable()) storageWarning();
+
+startRouter(({ path, meta, page, error }) => {
   sidebar.setActive(path);
   topbar.setBreadcrumb(meta);
   document.title = `${meta?.item.label ?? 'Không tìm thấy'} – ERP Admin`;
-  content.replaceChildren(page.render({ meta }));
+  try {
+    if (error) throw error;
+    content.replaceChildren(page.render({ meta }));
+  } catch (e) {
+    console.error(e);
+    content.replaceChildren(errorState({ message: 'Không thể hiển thị trang này. Chi tiết lỗi có trong Console của trình duyệt.', onRetry: () => location.reload() }));
+  }
   content.focus({ preventScroll: true });
   window.scrollTo(0, 0);
-});
+}, () => content.replaceChildren(skeleton()));

@@ -55,3 +55,10 @@ export function toggle({ label, checked = false, onChange }) {
   const input = h('input', { type: 'checkbox', role: 'switch', class: 'sr-only', checked, onchange: e => onChange?.(e.target.checked) });
   return h('label', { class: 'switch' }, input, h('span', { class: 'switch__track', 'aria-hidden': 'true' }), label);
 }
+export const skeleton = (rows = 4) => h('div', { class: 'stack', 'aria-busy': 'true', 'aria-label': 'Đang tải' },
+  h('div', { class: 'skeleton', style: 'height:32px;width:240px' }),
+  ...Array.from({ length: rows }, () => h('div', { class: 'skeleton', style: 'height:56px' })));
+
+export const errorState = ({ title = 'Đã xảy ra lỗi', message, onRetry }) =>
+  h('div', { class: 'empty', role: 'alert' }, icon('close', 32), h('h3', {}, title), message ? h('p', {}, message) : null,
+    onRetry ? button('Thử lại', { variant: 'primary', onClick: onRetry }) : null);

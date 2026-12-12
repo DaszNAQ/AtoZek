@@ -4,13 +4,16 @@ import { pageHeader, button, badge, avatar, tabs, emptyState } from '../componen
 import { openModal, confirmDialog } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { textField, selectField, checkboxGroup, validateAll } from '../components/form.js';
-import { usersStore, rolesStore, logAction } from '../data/stores.js';
-import { ACTIONS, ALL_FUNCS, PERMISSION_TREE, DEPARTMENTS, BRANCHES, SCOPES } from '../data/mock.js';
+import { usersStore, rolesStore, workflowsStore, modulesStore, logAction } from '../data/stores.js';
+import { deptNames, branchNames } from '../data/relations.js';
+import { inheritedPerms, wouldCycle, MODULE_OF } from '../core/permissions.js';
+import { ACTIONS, ALL_FUNCS, PERMISSION_TREE, SCOPES } from '../data/mock.js';
 
 const toMap = perms => new Map(Object.entries(perms).map(([k, v]) => [k, new Set(v)]));
 const fromMap = m => Object.fromEntries([...m].filter(([, s]) => s.size).map(([k, s]) => [k, [...s]]));
 const norm = m => JSON.stringify([...m.keys()].sort().map(k => [k, [...m.get(k)].sort()]).filter(([, a]) => a.length));
 const newId = () => `role-${Date.now().toString(36)}`;
+const modOff = id => modulesStore.get().find(x => x.id === MODULE_OF[id])?.enabled === false;
 
 export default {
   render() {
@@ -45,21 +48,28 @@ export default {
     }
 
     // ---------- Tạo / sửa / nhân bản / xoá ----------
-    function openRoleForm(editing) {
+        function openRoleForm(editing) {
       const cur = editing ? role() : null;
       const name = textField({ label: 'Tên vai trò', value: cur?.name, required: true,
         validate: v => (rolesStore.get().some(r => r.name.toLowerCase() === v.toLowerCase() && r.id !== cur?.id) ? 'Tên vai trò đã tồn tại.' : '') });
       const desc = textField({ label: 'Mô tả', value: cur?.desc });
+      const parents = checkboxGroup({ legend: 'Kế thừa quyền từ vai trò', values: cur?.inherits ?? [],
+        options: rolesStore.get().filter(r => r.id !== cur?.id).map(r => ({ value: r.id, label: r.name })) });
       openModal({
-        title: cur ? 'Chỉnh sửa vai trò' : 'Tạo vai trò', body: h('div', {}, name.el, desc.el),
+        title: cur ? 'Chỉnh sửa vai trò' : 'Tạo vai trò', variant: 'wide', body: h('div', {}, name.el, desc.el, parents.el),
         actions: [{ label: 'Huỷ' }, { label: 'Lưu', variant: 'primary', onClick: () => {
           if (!validateAll([name])) return false;
+          const inherits = parents.get();
+          if (cur && wouldCycle(cur.id, inherits, rolesStore.get())) {
+            toast.show({ type: 'error', title: 'Kế thừa tạo vòng lặp', message: 'Một vai trò không thể kế thừa ngược lại chính nó.' });
+            return false;
+          }
           if (cur) {
-            rolesStore.update(l => l.map(r => (r.id === cur.id ? { ...r, name: name.get(), desc: desc.get() } : r)));
+            rolesStore.update(l => l.map(r => (r.id === cur.id ? { ...r, name: name.get(), desc: desc.get(), inherits } : r)));
             logAction('Cập nhật vai trò', name.get());
           } else {
             const id = newId();
-            rolesStore.update(l => [...l, { id, name: name.get(), desc: desc.get(), system: false, perms: {}, scope: { level: 'company', departments: [], branches: [] } }]);
+            rolesStore.update(l => [...l, { id, name: name.get(), desc: desc.get(), inherits, system: false, perms: {}, scope: { level: 'company', departments: [], branches: [] } }]);
             logAction('Tạo vai trò', name.get());
             selectedId = id; loadDraft();
           }
@@ -78,11 +88,15 @@ export default {
       selectedId = id; loadDraft(); renderList(); renderDetail();
     }
 
-    async function removeRole() {
+        async function removeRole() {
       const r = role();
       if (r.system) return toast.show({ type: 'error', title: 'Không thể xoá vai trò hệ thống' });
       const n = members(r).length;
       if (n) return toast.show({ type: 'error', title: 'Vai trò đang được sử dụng', message: `Gỡ vai trò khỏi ${n} người dùng trước khi xoá.` });
+      const kids = rolesStore.get().filter(x => (x.inherits ?? []).includes(r.id));
+      if (kids.length) return toast.show({ type: 'error', title: 'Vai trò đang được kế thừa', message: `Bỏ kế thừa ở: ${kids.map(x => x.name).join(', ')}.` });
+      const wfs = workflowsStore.get().filter(w => w.nodes.some(x => x.type === 'approval' && x.approvers.includes(r.id)));
+      if (wfs.length) return toast.show({ type: 'error', title: 'Vai trò đang dùng trong quy trình', message: wfs.map(w => w.name).join(', ') });
       const ok = await confirmDialog({ title: 'Xoá vai trò', message: `Xoá vai trò "${r.name}"?`, confirmLabel: 'Xoá', danger: true });
       if (!ok) return;
       rolesStore.update(l => l.filter(x => x.id !== r.id));
@@ -118,6 +132,7 @@ export default {
       const granted = Object.values(r.perms).reduce((c, a) => c + a.length, 0);
       return h('div', { class: 'stack' },
         h('p', {}, r.desc || 'Chưa có mô tả.'),
+        r.inherits?.length ? h('p', { class: 'muted' }, `Kế thừa từ: ${r.inherits.map(i => rolesStore.get().find(x => x.id === i)?.name ?? i).join(', ')}`) : null,
         h('div', { class: 'row' }, badge(r.system ? 'Vai trò hệ thống' : 'Vai trò tuỳ chỉnh', r.system ? 'info' : 'neutral'),
           badge(`${users.length} người dùng`, 'neutral'), badge(`${granted} quyền được cấp`, 'neutral')),
         h('div', {}, button('Gán người dùng', { icon: 'users', onClick: assignUsers })),
@@ -129,6 +144,7 @@ export default {
     // ---------- Tab: Ma trận quyền ----------
     function matrixTab() {
       const locked = role().id === 'super-admin';
+      const inh = inheritedPerms(role(), rolesStore.get());
       const expanded = new Set([PERMISSION_TREE[0].id]);
       const container = h('div', { class: 'stack tight' });
       let updaters = [];
@@ -139,7 +155,7 @@ export default {
         if (!set) { set = new Set(); draft.set(fid, set); }
         if (on) set.add(a); else set.delete(a);
       };
-      const countFor = ids => ids.reduce((c, i) => c + (draft.get(i)?.size ?? 0), 0);
+      const countFor = ids => ids.reduce((c, i) => c + new Set([...(draft.get(i) ?? []), ...(inh.get(i) ?? [])]).size, 0);
 
       const saveBtn = button('Lưu thay đổi', { variant: 'primary', onClick: save });
       const resetBtn = button('Đặt lại', { onClick: () => { loadDraft(); paint(); sync(); } });
@@ -171,9 +187,11 @@ export default {
       }
 
       function cell(fn, a) {
-        const cb = h('input', { type: 'checkbox', 'aria-label': `${fn.name}: ${a.label}`, disabled: locked,
+        const inherited = inh.get(fn.id)?.has(a.id) ?? false;
+        const cb = h('input', { type: 'checkbox', 'aria-label': `${fn.name}: ${a.label}${inherited ? ' (kế thừa)' : ''}`,
+          title: inherited ? 'Kế thừa từ vai trò cha' : null, disabled: locked || inherited,
           onchange: () => { setAct(fn.id, a.id, cb.checked); sync(); } });
-        updaters.push(() => { cb.checked = has(fn.id, a.id); });
+        updaters.push(() => { cb.checked = inherited || has(fn.id, a.id); });
         return cb;
       }
 
@@ -205,7 +223,7 @@ export default {
             h('div', { class: 'perm-head' },
               h('button', { class: 'perm-toggle', type: 'button', 'aria-expanded': String(open),
                 onclick: () => { if (open) expanded.delete(m.id); else expanded.add(m.id); paint(); sync(); } },
-                icon('chevron', 16), h('strong', {}, m.name)),
+                icon('chevron', 16), h('strong', {}, m.name), modOff(m.id) ? badge('Phân hệ đang tắt', 'warn') : null),
               countEl,
               h('label', { class: 'perm-all' }, allBox(ids, `Chọn tất cả quyền của ${m.name}`), 'Tất cả')),
             open ? table(m) : null);
@@ -246,8 +264,8 @@ export default {
     function scopeTab() {
       const r = role();
       const level = selectField({ label: 'Phạm vi dữ liệu', value: r.scope.level, options: SCOPES.map(s => ({ value: s.id, label: s.label })) });
-      const branches = checkboxGroup({ legend: 'Giới hạn theo chi nhánh', options: BRANCHES, values: r.scope.branches });
-      const depts = checkboxGroup({ legend: 'Giới hạn theo phòng ban', options: DEPARTMENTS, values: r.scope.departments });
+      const branches = checkboxGroup({ legend: 'Giới hạn theo chi nhánh', options: branchNames(), values: r.scope.branches });
+      const depts = checkboxGroup({ legend: 'Giới hạn theo phòng ban', options: deptNames(), values: r.scope.departments });
       return h('div', { class: 'stack tight' }, level.el, branches.el, depts.el,
         h('div', {}, button('Lưu phạm vi', { variant: 'primary', onClick: () => {
           rolesStore.update(l => l.map(x => (x.id === r.id ? { ...x, scope: { level: level.get(), branches: branches.get(), departments: depts.get() } } : x)));

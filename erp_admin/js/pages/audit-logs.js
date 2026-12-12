@@ -4,31 +4,32 @@ import { createDataTable } from '../components/dataTable.js';
 import { openModal } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { downloadCsv } from '../core/csv.js';
-import { auditStore, activityStore } from '../data/stores.js';
+import { auditStore } from '../data/stores.js';
 import { parseStamp } from '../data/mock-ops.js';
 
 // Suy ra phân hệ và danh mục cho thao tác quản trị ghi từ giao diện này.
-const RULES = [
-  [/đăng nhập|đăng xuất/i, 'Xác thực', 'Lịch sử đăng nhập'],
-  [/phân quyền|ngoại lệ quyền|phạm vi dữ liệu/i, 'Vai trò & Phân quyền', 'Thay đổi phân quyền'],
-  [/vai trò/i, 'Vai trò & Phân quyền', 'Thay đổi vai trò'],
-  [/quy trình/i, 'Quy trình', 'Thay đổi quy trình'],
-  [/phân hệ/i, 'Phân hệ', 'Cấu hình phân hệ'],
-  [/đơn vị tổ chức|phòng ban|chức vụ|trung tâm/i, 'Tổ chức', 'Cấu hình hệ thống'],
-  [/cài đặt|tích hợp|webhook|cấu hình|mẫu email|thông báo/i, 'Hệ thống', 'Cấu hình hệ thống'],
-  [/khách hàng|nhà cung cấp|sản phẩm|vật tư|tài sản|kho hàng|đơn vị tính|tiền tệ|nhóm thuế|khu vực|điều khoản/i, 'Dữ liệu chủ', 'Hoạt động người dùng'],
-  [/người dùng|tài khoản|nhân viên/i, 'Người dùng', 'Thay đổi tài khoản'],
-];
-const infer = action => {
-  const r = RULES.find(([re]) => re.test(action));
-  return { module: r?.[1] ?? 'Hệ thống', category: r?.[2] ?? 'Hoạt động người dùng' };
-};
+// const RULES = [
+//   [/đăng nhập|đăng xuất/i, 'Xác thực', 'Lịch sử đăng nhập'],
+//   [/phân quyền|ngoại lệ quyền|phạm vi dữ liệu/i, 'Vai trò & Phân quyền', 'Thay đổi phân quyền'],
+//   [/vai trò/i, 'Vai trò & Phân quyền', 'Thay đổi vai trò'],
+//   [/quy trình/i, 'Quy trình', 'Thay đổi quy trình'],
+//   [/phân hệ/i, 'Phân hệ', 'Cấu hình phân hệ'],
+//   [/đơn vị tổ chức|phòng ban|chức vụ|trung tâm/i, 'Tổ chức', 'Cấu hình hệ thống'],
+//   [/cài đặt|tích hợp|webhook|cấu hình|mẫu email|thông báo/i, 'Hệ thống', 'Cấu hình hệ thống'],
+//   [/khách hàng|nhà cung cấp|sản phẩm|vật tư|tài sản|kho hàng|đơn vị tính|tiền tệ|nhóm thuế|khu vực|điều khoản/i, 'Dữ liệu chủ', 'Hoạt động người dùng'],
+//   [/người dùng|tài khoản|nhân viên/i, 'Người dùng', 'Thay đổi tài khoản'],
+// ];
+// const infer = action => {
+//   const r = RULES.find(([re]) => re.test(action));
+//   return { module: r?.[1] ?? 'Hệ thống', category: r?.[2] ?? 'Hoạt động người dùng' };
+// };
 
-const live = () => activityStore.get().map(a => ({
-  id: `LIVE-${String(a.id).slice(-6)}`, ts: parseStamp(a.time), time: a.time, actor: a.actor, action: a.action, ...infer(a.action),
-  target: a.target, ip: 'Trình duyệt này', result: 'Thành công', detail: 'Thao tác quản trị được ghi nhận từ giao diện này.',
-}));
-const allEvents = () => [...live(), ...auditStore.get()].sort((a, b) => b.ts - a.ts);
+// const live = () => activityStore.get().map(a => ({
+//   id: `LIVE-${String(a.id).slice(-6)}`, ts: parseStamp(a.time), time: a.time, actor: a.actor, action: a.action, ...infer(a.action),
+//   target: a.target, ip: 'Trình duyệt này', result: 'Thành công', detail: 'Thao tác quản trị được ghi nhận từ giao diện này.',
+// }));
+
+const allEvents = () => [...auditStore.get()].sort((a, b) => b.ts - a.ts);
 const uniq = key => [...new Set(allEvents().map(e => e[key]))].sort((a, b) => a.localeCompare(b, 'vi'));
 
 export default {

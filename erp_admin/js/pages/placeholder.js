@@ -7,7 +7,7 @@ export default {
     return h('div', {},
       pageHeader({ title: item?.label ?? 'Không tìm thấy trang' }),
       emptyState({
-        title: item ? `Màn hình này sẽ được xây dựng ở Phase ${item.phase}` : 'Đường dẫn không tồn tại',
+        title: item ? 'Trang này chưa được đăng ký trong router' : 'Đường dẫn không tồn tại',
         message: item
           ? 'Khung giao diện đã sẵn sàng. Bạn có thể xem thư viện component để kiểm tra giao diện chung.'
           : 'Hãy chọn một mục trong menu bên trái.',

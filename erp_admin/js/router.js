@@ -1,6 +1,5 @@
 import { findRoute } from './config/nav.js';
 
-// Trang nào chưa đăng ký ở đây sẽ dùng trang giữ chỗ (placeholder).
 const PAGES = {
   '/dashboard': () => import('./pages/dashboard.js'),
   '/users': () => import('./pages/users.js'),
@@ -21,14 +20,21 @@ const PAGES = {
 export const currentPath = () => location.hash.replace(/^#/, '') || '/dashboard';
 export const navigate = path => { location.hash = path; };
 
-export function startRouter(onRoute) {
+export function startRouter(onRoute, onStart) {
+  let token = 0;
   const run = async () => {
+    const mine = ++token;
     const path = currentPath();
     const loader = PAGES[path];
     const meta = findRoute(path)
       ?? (loader ? { group: { label: 'Phát triển' }, item: { label: 'Thư viện component' } } : null);
-    const mod = loader ? await loader() : await import('./pages/placeholder.js');
-    onRoute({ path, meta, page: mod.default });
+    onStart?.();
+    try {
+      const mod = await (loader ? loader() : import('./pages/placeholder.js'));
+      if (mine === token) onRoute({ path, meta, page: mod.default });
+    } catch (error) {
+      if (mine === token) onRoute({ path, meta, error });
+    }
   };
   addEventListener('hashchange', run);
   run();

@@ -3,7 +3,7 @@ import { pageHeader, button, badge, kpiCard, avatar, emptyState } from '../compo
 import { lineChart, CHART_COLORS } from '../components/chart.js';
 import { toast } from '../components/toast.js';
 import { confirmDialog } from '../components/modal.js';
-import { usersStore, rolesStore, activityStore, modulesStore, logAction, resetDemo } from '../data/stores.js';
+import { usersStore, rolesStore, auditStore, modulesStore, logAction, resetDemo } from '../data/stores.js';
 import { DASH } from '../data/mock.js';
 
 const card = (title, cls, ...kids) =>
@@ -41,8 +41,8 @@ export default {
             button('Từ chối', { size: 'sm', onClick: () => decide(u, 'inactive', 'Từ chối tài khoản') }))))
         : emptyState({ title: 'Không có việc cần xử lý', message: 'Mọi tài khoản đều đã được duyệt.' });
 
-      const activity = activityStore.get().slice(0, 6);
-
+      const activity = [...auditStore.get()].sort((a, b) => b.ts - a.ts).slice(0, 6);
+      
       return [
         pageHeader({
           title: 'Bảng điều khiển',

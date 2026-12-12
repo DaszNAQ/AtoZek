@@ -7,6 +7,7 @@ import { textField, selectField, checkboxGroup, validateAll } from '../component
 import { createCrud, norm } from '../components/crud.js';
 import { orgStore, positionsStore, centersStore, usersStore, logAction } from '../data/stores.js';
 import { STATUS_OPTIONS } from '../data/mock-system.js';
+import { renameOrgRef, dropOrgRef } from '../data/relations.js';
 
 const TYPE = { company: 'Công ty', branch: 'Chi nhánh', bu: 'Đơn vị kinh doanh', department: 'Phòng ban' };
 const TYPE_ICON = { company: 'building', branch: 'building', bu: 'modules', department: 'users' };
@@ -106,17 +107,25 @@ export default {
         const cc = selectField({ label: 'Trung tâm chi phí', value: cur?.costCenter ?? '', options: centerOpts('Chi phí') });
         const pc = selectField({ label: 'Trung tâm lợi nhuận', value: cur?.profitCenter ?? '', options: centerOpts('Lợi nhuận') });
 
+        // Chuyển sang cấp cha khác: chỉ cho phép cấp cha hợp lệ và không tạo vòng lặp
+        const blocked = cur ? new Set([cur.id, ...descendants(cur.id).map(d => d.id)]) : new Set();
+        const parentOpts = cur?.parent
+          ? nodes().filter(p => !blocked.has(p.id) && CHILD[p.type].includes(cur.type)).map(p => ({ value: p.id, label: `${p.name} (${TYPE[p.type]})` }))
+          : [];
+        const parentSel = parentOpts.length > 1 ? selectField({ label: 'Trực thuộc', options: parentOpts, value: cur.parent }) : null;
+
         openModal({
           title: cur ? 'Chỉnh sửa đơn vị' : `Thêm đơn vị con của "${parent.name}"`, variant: 'wide',
-          body: h('div', { class: 'form-grid' }, type.el, name.el, code.el, head.el, cc.el, pc.el),
+          body: h('div', { class: 'form-grid' }, type.el, name.el, code.el, parentSel?.el, head.el, cc.el, pc.el),
           actions: [{ label: 'Huỷ' }, { label: 'Lưu', variant: 'primary', onClick: () => {
             if (!validateAll([name, code])) return false;
             const data = { name: name.get(), code: code.get(), head: head.get(), costCenter: cc.get(), profitCenter: pc.get() };
             if (cur) {
-              orgStore.update(l => l.map(n => (n.id === id ? { ...n, ...data } : n)));
-              if (cur.type === 'department' && cur.name !== data.name)
-                usersStore.update(l => l.map(u => (u.dept === cur.name ? { ...u, dept: data.name } : u)));
-              logAction('Cập nhật đơn vị tổ chức', data.name);
+              const newParent = parentSel?.get() ?? cur.parent;
+              orgStore.update(l => l.map(n => (n.id === id ? { ...n, ...data, parent: newParent } : n)));
+              if (cur.name !== data.name) renameOrgRef(cur.type, cur.name, data.name);
+              if (newParent !== cur.parent) expanded.add(newParent);
+              logAction(newParent !== cur.parent ? 'Chuyển đơn vị tổ chức' : 'Cập nhật đơn vị tổ chức', data.name);
             } else {
               const newId = `org-${Date.now().toString(36)}`;
               orgStore.update(l => [...l, { id: newId, parent: parent.id, type: type.get(), ...data }]);
@@ -137,6 +146,7 @@ export default {
         const ok = await confirmDialog({ title: 'Xoá đơn vị', message: `Xoá "${n.name}"?`, confirmLabel: 'Xoá', danger: true });
         if (!ok) return;
         orgStore.update(l => l.filter(x => x.id !== n.id));
+        dropOrgRef(n.type, n.name);
         logAction('Xoá đơn vị tổ chức', n.name);
         selId = n.parent;
         toast.show({ type: 'success', title: 'Đã xoá đơn vị' });
@@ -167,9 +177,16 @@ export default {
     }
 
     // ---------- Tab 2, 3: dùng CRUD chung ----------
-    const positionsTab = () => createCrud({
+        const positionsTab = () => createCrud({
       noun: 'chức vụ', prefix: 'CV', exportName: 'chuc-vu', pageSize: 8, tools: ['add', 'export'],
       get: () => positionsStore.get(), set: rows => positionsStore.set(rows),
+      canRemove: r => {
+        const n = usersStore.get().filter(u => u.position === r.name).length;
+        return n ? `Đang có ${n} người dùng giữ chức vụ này.` : '';
+      },
+      afterSave: (prev, next) => {
+        if (prev.name !== next.name) usersStore.update(l => l.map(u => (u.position === prev.name ? { ...u, position: next.name } : u)));
+      },
       fields: [
         { key: 'name', label: 'Tên chức vụ', required: true, unique: true },
         { key: 'level', label: 'Cấp bậc', type: 'select', options: ['Lãnh đạo', 'Quản lý', 'Chuyên viên', 'Nhân viên'], required: true, def: 'Nhân viên' },
@@ -180,6 +197,19 @@ export default {
     const centersTab = () => createCrud({
       noun: 'trung tâm', prefix: 'TT', exportName: 'trung-tam', pageSize: 8, tools: ['add', 'export'],
       get: () => centersStore.get(), set: rows => centersStore.set(rows),
+      canRemove: r => {
+        const n = orgStore.get().filter(o => o.costCenter === r.code || o.profitCenter === r.code).length;
+        return n ? `Đang được gán cho ${n} đơn vị tổ chức.` : '';
+      },
+      afterSave: (prev, next) => {
+        if (prev.code !== next.code) {
+          orgStore.update(l => l.map(o => ({
+            ...o,
+            costCenter: o.costCenter === prev.code ? next.code : o.costCenter,
+            profitCenter: o.profitCenter === prev.code ? next.code : o.profitCenter,
+          })));
+        }
+      },
       fields: [
         { key: 'code', label: 'Mã', required: true, unique: true },
         { key: 'name', label: 'Tên trung tâm', required: true },
@@ -188,7 +218,7 @@ export default {
         STATUS_FIELD,
       ],
     }).el;
-
+    
     paintKpis();
     return h('div', { class: 'stack' },
       pageHeader({ title: 'Quản lý tổ chức', description: 'Cơ cấu công ty, chi nhánh, phòng ban, chức vụ và trung tâm chi phí / lợi nhuận.' }),

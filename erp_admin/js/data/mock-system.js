@@ -49,7 +49,7 @@ export const MASTER_CATEGORIES = [
         rows: [R('VT001', 'Thép tấm 2mm', { uom: 'Kg' }), R('VT002', 'Ống nhựa PVC 27mm', { uom: 'Mét' }), R('VT003', 'Sơn chống gỉ', { uom: 'Lít' })]
     },
     {
-        id: 'employees', name: 'Nhân viên', noun: 'nhân viên', prefix: 'NV',
+        id: 'employees', name: 'Nhân viên', noun: 'nhân viên', prefix: 'NV', derived: 'users',
         fields: [fCode('Mã NV'), fName('Họ và tên'), F('dept', 'Phòng ban', { type: 'select', options: DEPARTMENTS, required: true, def: DEPARTMENTS[0] }), fStatus],
         rows: [R('NV001', 'Nguyễn Văn An', { dept: 'Ban Giám đốc' }), R('NV002', 'Trần Thị Bình', { dept: 'Nhân sự' }), R('NV004', 'Phạm Thu Dung', { dept: 'Kinh doanh' })]
     },
@@ -66,7 +66,7 @@ export const MASTER_CATEGORIES = [
     {
         id: 'uoms', name: 'Đơn vị tính', noun: 'đơn vị tính', prefix: 'DVT',
         fields: [fCode(), fName('Tên đơn vị'), fStatus],
-        rows: [R('PCS', 'Cái'), R('BOX', 'Hộp'), R('KG', 'Kilôgam'), R('CTN', 'Thùng')]
+            rows: [R('PCS', 'Cái'), R('BOX', 'Hộp'), R('KG', 'Kg'), R('CTN', 'Thùng'), R('M', 'Mét'), R('L', 'Lít')] 
     },
     {
         id: 'currencies', name: 'Tiền tệ', noun: 'tiền tệ', prefix: 'TT',
