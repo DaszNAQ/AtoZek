@@ -28,6 +28,7 @@ export function createSettingsForm({ title, sections, get, save, onSaved }) {
       label: f.label, value: String(val ?? ''), required: !!f.required,
       type: f.type === 'number' ? 'number' : f.type === 'email' ? 'email' : f.type === 'color' ? 'color' : 'text',
       validate: v => {
+        if (f.validate) { const m = f.validate(v); if (m) return m; }
         if (f.type === 'number') {
           const n = Number(v), lo = f.min ?? 0, hi = f.max ?? 1e9;
           return Number.isInteger(n) && n >= lo && n <= hi ? '' : `${f.label} phải là số nguyên từ ${lo} đến ${hi}.`;
@@ -57,6 +58,7 @@ export function createSettingsForm({ title, sections, get, save, onSaved }) {
     saveBtn.disabled = !d;
     cancelBtn.disabled = !d;
     note.textContent = d ? 'Có thay đổi chưa lưu' : '';
+    wrap.dataset.dirty = String(d);
   }
 
   function reset() {

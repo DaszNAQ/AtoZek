@@ -8,6 +8,7 @@ import { toast } from './toast.js';
 import { textField, selectField, validateAll } from './form.js';
 import { downloadCsv, parseCsv } from '../core/csv.js';
 import { logAction, nowStamp } from '../data/stores.js';
+import { blocked as deny } from './guard.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GOOD = ['Hoạt động', 'Đang làm'];
@@ -90,7 +91,7 @@ export function createCrud({ noun, prefix, fields, get, set, exportName, tools =
   async function remove(ids) {
     if (!ids.length) return false;
     const blocked = ids.map(id => get().find(r => r.id === id)).filter(Boolean).map(r => canRemove?.(r)).find(Boolean);
-    if (blocked) { toast.show({ type: 'error', title: 'Không thể xoá', message: blocked }); return false; }
+    if (blocked) { deny(`Xoá ${noun}`, `${ids.length} bản ghi`, blocked, 'Không thể xoá'); return false; }
     const ok = await confirmDialog({ title: `Xoá ${noun}`, message: `Xoá ${ids.length} bản ghi? Hành động này không thể hoàn tác.`, confirmLabel: 'Xoá', danger: true });
     if (!ok) return false;
     set(get().filter(r => !ids.includes(r.id)));

@@ -109,7 +109,7 @@ export default {
     function setStatus(w, status) {
       if (status === 'active') {
         const issues = problemsOf(w);
-        if (issues.length) return toast.show({ type: 'error', title: 'Chưa thể kích hoạt', message: issues[0] });
+        if (issues.length) return blocked('Kích hoạt quy trình', w.name, issues[0], 'Chưa thể kích hoạt');  
       }
       workflowsStore.update(l => l.map(x => (x.id === w.id
         ? { ...x, status, updated: nowStamp(), history: [entry(status === 'active' ? 'Kích hoạt quy trình' : 'Ngừng quy trình'), ...(x.history ?? [])] } : x)));
@@ -184,7 +184,7 @@ export default {
       if (!validateAll([hf.name])) return;
       const status = hf.status.get();
       const issues = problemsOf(draft);
-      if (status === 'active' && issues.length) return toast.show({ type: 'error', title: 'Chưa thể kích hoạt', message: issues[0] });
+      if (status === 'active' && issues.length) return blocked('Kích hoạt quy trình', hf.name.get(), issues[0], 'Chưa thể kích hoạt');
       const w = { ...draft, name: hf.name.get(), object: hf.object.get(), status, updated: nowStamp(),
         history: [entry(isNew ? 'Tạo quy trình' : 'Cập nhật quy trình'), ...(draft.history ?? [])] };
       workflowsStore.update(l => (isNew ? [w, ...l] : l.map(x => (x.id === w.id ? w : x))));

@@ -5,6 +5,7 @@ import {
   AUDIT_SEED, INTEGRATIONS, WEBHOOKS, ALERTS, SETTINGS, NUMBERING, CUSTOM_FIELDS,
   NOTIF_EVENTS, EMAIL_TEMPLATES, DOC_CATEGORIES, DOC_TEMPLATES,
 } from './mock-ops.js';
+import { blocked } from '../components/guard.js';
 
 export const usersStore = createStore('users', USERS);
 export const rolesStore = createStore('roles', ROLES);
@@ -78,7 +79,8 @@ export function logAction(action, target, { result = 'Thành công', detail, mod
     }, ...list].slice(0, 500);
   });
 }
-
+export const logBlocked = (action, target, reason) =>
+  logAction(`${action} (bị từ chối)`, target, { result: 'Thất bại', detail: reason });
 // Lớp bảo vệ: dữ liệu đổi mà trong cùng lượt xử lý không ai gọi logAction thì tự ghi một sự kiện chung,
 // để không có thay đổi nào "lọt" khỏi nhật ký.
 onStoreChange(({ name, kind, audit }) => {

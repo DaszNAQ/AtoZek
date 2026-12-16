@@ -28,17 +28,25 @@ export const kpiCard = ({ label, value, hint }) =>
 export const emptyState = ({ title, message, action }) =>
   h('div', { class: 'empty' }, icon('doc', 32), h('h3', {}, title), message ? h('p', {}, message) : null, action);
 
-export function tabs(items) {
+// canLeave (tuỳ chọn): trả về true/false hoặc Promise; false thì ở lại tab hiện tại.
+export function tabs(items, { canLeave } = {}) {
   const panel = h('div', { class: 'tabpanel', role: 'tabpanel' });
+  let current = -1;
   const btns = items.map((t, i) => h('button', {
     class: 'tab', role: 'tab', type: 'button',
-    onclick: () => select(i),
+    onclick: () => go(i),
     onkeydown: e => {
-      if (e.key === 'ArrowRight') select((i + 1) % items.length, true);
-      if (e.key === 'ArrowLeft') select((i - 1 + items.length) % items.length, true);
+      if (e.key === 'ArrowRight') go((i + 1) % items.length, true);
+      if (e.key === 'ArrowLeft') go((i - 1 + items.length) % items.length, true);
     },
   }, t.label));
+  async function go(i, focus) {
+    if (i === current) return;
+    if (current >= 0 && canLeave && !(await canLeave())) return;
+    select(i, focus);
+  }
   function select(i, focus) {
+    current = i;
     btns.forEach((b, j) => {
       b.setAttribute('aria-selected', String(j === i));
       b.tabIndex = j === i ? 0 : -1;

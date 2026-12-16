@@ -17,7 +17,8 @@ const content = h('main', { class: 'content', id: 'main', tabindex: '-1' });
 
 app.append(
   sidebar.el,
-  h('div', { class: 'workspace' }, topbar.el, content),
+  h('div', { class: 'workspace' }, topbar.el, content,
+  h('footer', { class: 'app-footer' }, 'Giao diện quản trị mô phỏng, không có máy chủ phía sau.')),
   h('div', { class: 'backdrop', onclick: () => app.classList.remove('nav-open') }));
 
 function setCollapsed(on) {

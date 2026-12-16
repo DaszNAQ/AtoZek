@@ -88,15 +88,15 @@ export default {
       selectedId = id; loadDraft(); renderList(); renderDetail();
     }
 
-        async function removeRole() {
+    async function removeRole() {
       const r = role();
-      if (r.system) return toast.show({ type: 'error', title: 'Không thể xoá vai trò hệ thống' });
+      if (r.system) return blocked('Xoá vai trò', r.name, 'Vai trò hệ thống không thể xoá.', 'Không thể xoá vai trò hệ thống');
       const n = members(r).length;
-      if (n) return toast.show({ type: 'error', title: 'Vai trò đang được sử dụng', message: `Gỡ vai trò khỏi ${n} người dùng trước khi xoá.` });
+      if (n) return blocked('Xoá vai trò', r.name, `Gỡ vai trò khỏi ${n} người dùng trước khi xoá.`, 'Vai trò đang được sử dụng');
       const kids = rolesStore.get().filter(x => (x.inherits ?? []).includes(r.id));
-      if (kids.length) return toast.show({ type: 'error', title: 'Vai trò đang được kế thừa', message: `Bỏ kế thừa ở: ${kids.map(x => x.name).join(', ')}.` });
+      if (kids.length) return blocked('Xoá vai trò', r.name, `Bỏ kế thừa ở: ${kids.map(x => x.name).join(', ')}.`, 'Vai trò đang được kế thừa');
       const wfs = workflowsStore.get().filter(w => w.nodes.some(x => x.type === 'approval' && x.approvers.includes(r.id)));
-      if (wfs.length) return toast.show({ type: 'error', title: 'Vai trò đang dùng trong quy trình', message: wfs.map(w => w.name).join(', ') });
+      if (wfs.length) return blocked('Xoá vai trò', r.name, wfs.map(w => w.name).join(', '), 'Vai trò đang dùng trong quy trình');
       const ok = await confirmDialog({ title: 'Xoá vai trò', message: `Xoá vai trò "${r.name}"?`, confirmLabel: 'Xoá', danger: true });
       if (!ok) return;
       rolesStore.update(l => l.filter(x => x.id !== r.id));

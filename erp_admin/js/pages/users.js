@@ -27,6 +27,16 @@ const userId = n => `U${String(n).padStart(3, '0')}`;
 const isAdmin = ids => usersStore.get().some(u => ids.includes(u.id) && u.roles.includes('super-admin'));
 const otherActiveAdmin = ids => usersStore.get().some(u => !ids.includes(u.id) && u.status === 'active' && u.roles.includes('super-admin'));
 
+// Gán `mid` làm quản lý của `uid` có tạo vòng lặp không? (đi ngược chuỗi quản lý)
+const loops = (uid, mid) => {
+  const seen = new Set();
+  for (let cur = mid; cur; cur = usersStore.get().find(u => u.id === cur)?.manager) {
+    if (cur === uid || seen.has(cur)) return true;
+    seen.add(cur);
+  }
+  return false;
+};
+
 export default {
   render() {
     const f = { status: '', dept: '', role: '' };
@@ -40,7 +50,7 @@ export default {
     function setStatus(ids, status) {
       if (!ids.length) return;
       if (status !== 'active' && isAdmin(ids) && !otherActiveAdmin(ids)) {
-        return toast.show({ type: 'error', title: 'Không thể vô hiệu hoá', message: 'Hệ thống phải còn ít nhất một Super Admin đang hoạt động.' });
+      return blocked('Vô hiệu hoá người dùng', `${ids.length} người dùng`, 'Hệ thống phải còn ít nhất một Super Admin đang hoạt động.', 'Không thể vô hiệu hoá');
       }
       usersStore.update(l => l.map(u => (ids.includes(u.id) ? { ...u, status } : u)));
       logAction(`Đổi trạng thái → ${STATUS[status][0]}`, `${ids.length} người dùng`);
@@ -51,7 +61,7 @@ export default {
     async function remove(ids) {
       if (!ids.length) return;
       if (isAdmin(ids) && !otherActiveAdmin(ids)) {
-        return toast.show({ type: 'error', title: 'Không thể xoá', message: 'Hệ thống phải còn ít nhất một Super Admin đang hoạt động.' });
+        return blocked('Xoá người dùng', `${ids.length} người dùng`, 'Hệ thống phải còn ít nhất một Super Admin đang hoạt động.', 'Không thể xoá');
       }
       const ok = await confirmDialog({ title: 'Xoá người dùng', message: `Xoá ${ids.length} người dùng? Hành động này không thể hoàn tác.`, confirmLabel: 'Xoá', danger: true });
       if (!ok) return;
@@ -169,9 +179,13 @@ export default {
           if (!roles.length) { toast.show({ type: 'error', title: 'Chọn ít nhất một vai trò' }); return false; }
           const data = { name: fld.name.get(), email: fld.email.get(), phone: fld.phone.get(), empId: fld.empId.get(),
             dept: fld.dept.get(), position: fld.position.get(), manager: fld.manager.get(), status: fld.status.get(), roles };
+          if (id && data.manager && loops(id, data.manager)) {
+            blocked('Cập nhật người dùng', data.name, 'Quản lý trực tiếp được chọn đang báo cáo ngược lại người dùng này.', 'Quản lý tạo vòng lặp');
+            return false;
+          }
           const losesAdmin = cur?.roles.includes('super-admin') && (!roles.includes('super-admin') || data.status !== 'active');
           if (losesAdmin && !otherActiveAdmin([id])) {
-            toast.show({ type: 'error', title: 'Không thể lưu', message: 'Hệ thống phải còn ít nhất một Super Admin đang hoạt động.' });
+            blocked('Cập nhật người dùng', data.name, 'Hệ thống phải còn ít nhất một Super Admin đang hoạt động.', 'Không thể lưu');
             return false;
           }
           if (cur) {

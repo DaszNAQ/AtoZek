@@ -2,8 +2,9 @@ import { h } from '../core/dom.js';
 import { pageHeader, tabs } from '../components/ui.js';
 import { createSettingsForm } from '../components/settingsForm.js';
 import { createCrud } from '../components/crud.js';
+import { confirmDialog } from '../components/modal.js';
 import { settingsStore, numberingStore, customFieldsStore } from '../data/stores.js';
-import { applyBranding } from '../core/branding.js';
+import { applyBranding, contrastOnWhite } from '../core/branding.js';
 
 const opt = pairs => pairs.map(([value, label]) => ({ value, label }));
 const ST = { key: 'status', label: 'Trạng thái', type: 'select', options: ['Hoạt động', 'Ngừng hoạt động'], required: true, def: 'Hoạt động' };
@@ -51,11 +52,12 @@ const account = form('account', 'Tài khoản & Bảo mật', [
 ]);
 
 const branding = () => h('div', { class: 'stack' },
-  h('div', { class: 'notice', role: 'note' }, 'Ký hiệu logo áp dụng ngay ở thanh bên. Màu chủ đạo, mật độ và chân trang chỉ được lưu cấu hình trong bản mô phỏng, chưa đổi giao diện.'),
+  h('div', { class: 'notice', role: 'note' }, 'Màu chủ đạo, mật độ hiển thị và chân trang áp dụng ngay sau khi lưu.'),
   form('branding', 'Giao diện & Thương hiệu', [
     { title: 'Thương hiệu', fields: [
       { key: 'logoText', label: 'Ký hiệu logo (tối đa 2 ký tự)', required: true, pattern: /^.{1,2}$/, patternMsg: 'Nhập 1 đến 2 ký tự.' },
-      { key: 'primaryColor', label: 'Màu chủ đạo', type: 'color' },
+      { key: 'primaryColor', label: 'Màu chủ đạo', type: 'color',
+        validate: v => (contrastOnWhite(v) >= 4.5 ? '' : 'Màu quá sáng, chữ trắng trên nút sẽ khó đọc. Hãy chọn màu đậm hơn.') },
     ] },
     { title: 'Giao diện', fields: [
       { key: 'density', label: 'Mật độ hiển thị', type: 'select', options: opt([['comfortable', 'Thoải mái'], ['compact', 'Gọn']]) },
@@ -96,13 +98,18 @@ const customFields = () => createCrud({
 
 export default {
   render() {
-    return h('div', { class: 'stack' },
+    // Chuyển tab khi form còn thay đổi chưa lưu thì hỏi xác nhận
+    const canLeave = async () => !page.querySelector('[data-dirty="true"]')
+      || confirmDialog({ title: 'Có thay đổi chưa lưu', message: 'Chuyển tab sẽ bỏ các thay đổi chưa lưu. Tiếp tục?', confirmLabel: 'Bỏ thay đổi' });
+
+    const page = h('div', { class: 'stack' },
       pageHeader({ title: 'Cài đặt hệ thống', description: 'Thông tin chung, khu vực, bảo mật, giao diện, quy tắc đánh số và trường tuỳ chỉnh.' }),
       tabs([
         { label: 'Thông tin chung', render: general }, { label: 'Khu vực & Ngôn ngữ', render: regional },
         { label: 'Tài khoản & Bảo mật', render: account }, { label: 'Giao diện & Thương hiệu', render: branding },
         { label: 'Quy tắc đánh số', render: numbering }, { label: 'Trường tuỳ chỉnh', render: customFields },
         { label: 'Tuỳ chọn hệ thống', render: prefs },
-      ]));
+      ], { canLeave }));
+    return page;
   },
 };

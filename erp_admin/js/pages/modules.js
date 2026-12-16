@@ -22,11 +22,9 @@ export default {
     function setEnabled(m, on) {
       if (on) {
         const missing = m.deps.map(byId).filter(d => !d.enabled);
-        if (missing.length) { toast.show({ type: 'error', title: 'Chưa thể bật phân hệ', message: `Cần bật trước: ${missing.map(d => d.name).join(', ')}` }); return paint(); }
-      } else {
+        if (missing.length) { blocked('Bật phân hệ', m.name, `Cần bật trước: ${missing.map(d => d.name).join(', ')}`, 'Chưa thể bật phân hệ'); return paint(); }      } else {
         const used = mods().filter(x => x.enabled && x.deps.includes(m.id));
-        if (used.length) { toast.show({ type: 'error', title: 'Chưa thể tắt phân hệ', message: `Đang được dùng bởi: ${used.map(d => d.name).join(', ')}` }); return paint(); }
-      }
+        if (used.length) { blocked('Tắt phân hệ', m.name, `Đang được dùng bởi: ${used.map(d => d.name).join(', ')}`, 'Chưa thể tắt phân hệ'); return paint(); }      }
       patch(m.id, x => ({ ...x, enabled: on }));
       logAction(on ? 'Bật phân hệ (mô phỏng)' : 'Tắt phân hệ (mô phỏng)', m.name);
       toast.show({ type: 'success', title: on ? 'Đã bật phân hệ' : 'Đã tắt phân hệ', message: m.name });

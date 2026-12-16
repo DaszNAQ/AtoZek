@@ -2,6 +2,7 @@ import { h } from '../core/dom.js';
 import { pageHeader, tabs } from '../components/ui.js';
 import { createCrud } from '../components/crud.js';
 import { createSettingsForm } from '../components/settingsForm.js';
+import { confirmDialog } from '../components/modal.js';
 import { settingsStore, docCategoriesStore, docTemplatesStore } from '../data/stores.js';
 
 const ST = { key: 'status', label: 'Trạng thái', type: 'select', options: ['Hoạt động', 'Ngừng hoạt động'], required: true, def: 'Hoạt động' };
@@ -50,8 +51,13 @@ function storageTab() {
 
 export default {
   render() {
-    return h('div', { class: 'stack' },
+    // Chuyển tab khi form còn thay đổi chưa lưu thì hỏi xác nhận
+    const canLeave = async () => !page.querySelector('[data-dirty="true"]')
+      || confirmDialog({ title: 'Có thay đổi chưa lưu', message: 'Chuyển tab sẽ bỏ các thay đổi chưa lưu. Tiếp tục?', confirmLabel: 'Bỏ thay đổi' });
+
+    const page = h('div', { class: 'stack' },
       pageHeader({ title: 'Quản lý tài liệu', description: 'Loại tài liệu, biểu mẫu và cấu hình lưu trữ.' }),
-      tabs([{ label: 'Loại tài liệu', render: categoriesTab }, { label: 'Biểu mẫu', render: templatesTab }, { label: 'Lưu trữ', render: storageTab }]));
+      tabs([{ label: 'Loại tài liệu', render: categoriesTab }, { label: 'Biểu mẫu', render: templatesTab }, { label: 'Lưu trữ', render: storageTab }], { canLeave }));
+    return page;
   },
 };
