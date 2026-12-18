@@ -14,6 +14,7 @@ export const positionsStore = createStore('positions', POSITIONS_SEED);
 export const centersStore = createStore('centers', CENTERS);
 export const modulesStore = createStore('modules', MODULES);
 export const masterStore = createStore('master', buildMaster());
+export const masterCatsStore = createStore('masterCats', []);
 export const workflowsStore = createStore('workflows', WORKFLOWS);
 export const integrationsStore = createStore('integrations', INTEGRATIONS);
 export const webhooksStore = createStore('webhooks', WEBHOOKS);
@@ -28,7 +29,7 @@ export const docTemplatesStore = createStore('docTemplates', DOC_TEMPLATES);
 // Nhật ký kiểm toán: nguồn duy nhất, không tự ghi log cho chính nó
 export const auditStore = createStore('audit', AUDIT_SEED, { audit: false });
 
-const ALL = [usersStore, rolesStore, orgStore, positionsStore, centersStore, modulesStore, masterStore, workflowsStore,
+const ALL = [usersStore, rolesStore, orgStore, positionsStore, centersStore, modulesStore, masterStore, masterCatsStore, workflowsStore,
   integrationsStore, webhooksStore, alertsStore, settingsStore, numberingStore, customFieldsStore,
   notifPrefsStore, templatesStore, docCategoriesStore, docTemplatesStore, auditStore];
 
@@ -37,6 +38,7 @@ const STORE_LABEL = {
   modules: 'Phân hệ', master: 'Dữ liệu chủ', workflows: 'Quy trình', integrations: 'Tích hợp', webhooks: 'Webhook',
   alerts: 'Cảnh báo hệ thống', settings: 'Cài đặt', numbering: 'Quy tắc đánh số', customFields: 'Trường tuỳ chỉnh',
   notifPrefs: 'Tuỳ chọn thông báo', templates: 'Mẫu email', docCategories: 'Loại tài liệu', docTemplates: 'Biểu mẫu tài liệu',
+  masterCats: 'Nhóm dữ liệu chủ',
 };
 
 // Suy ra phân hệ và danh mục của sự kiện từ tên hành động.
