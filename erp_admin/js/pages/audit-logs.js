@@ -5,7 +5,6 @@ import { openModal } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { downloadCsv } from '../core/csv.js';
 import { auditStore } from '../data/stores.js';
-import { parseStamp } from '../data/mock-ops.js';
 
 // Suy ra phân hệ và danh mục cho thao tác quản trị ghi từ giao diện này.
 // const RULES = [

@@ -5,7 +5,6 @@ import {
   AUDIT_SEED, INTEGRATIONS, WEBHOOKS, ALERTS, SETTINGS, NUMBERING, CUSTOM_FIELDS,
   NOTIF_EVENTS, EMAIL_TEMPLATES, DOC_CATEGORIES, DOC_TEMPLATES,
 } from './mock-ops.js';
-import { blocked } from '../components/guard.js';
 
 export const usersStore = createStore('users', USERS);
 export const rolesStore = createStore('roles', ROLES);

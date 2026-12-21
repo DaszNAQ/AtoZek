@@ -1,6 +1,6 @@
 import { h } from '../core/dom.js';
 import { icon } from '../core/icons.js';
-import { pageHeader, button, badge, avatar, kpiCard, tabs, emptyState } from '../components/ui.js';
+import { pageHeader, button, avatar, kpiCard, tabs, emptyState } from '../components/ui.js';
 import { openModal, confirmDialog } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { textField, selectField, checkboxGroup, validateAll } from '../components/form.js';

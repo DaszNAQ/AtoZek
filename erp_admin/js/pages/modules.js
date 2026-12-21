@@ -1,4 +1,5 @@
 import { h } from '../core/dom.js';
+import { blocked } from '../components/guard.js';
 import { pageHeader, button, badge, avatar, tabs, toggle, emptyState } from '../components/ui.js';
 import { openModal } from '../components/modal.js';
 import { toast } from '../components/toast.js';
