@@ -5,41 +5,25 @@ import { createDataTable } from '../components/dataTable.js';
 import { openModal, confirmDialog } from '../components/modal.js';
 import { toast } from '../components/toast.js';
 import { textField, validateAll } from '../components/form.js';
-import { masterStore, masterCatsStore, usersStore, logAction } from '../data/stores.js';
+import { getCategories, getRows, getEmployees, saveRows, createCategory, renameCategory, removeCategory, countReferences, renameReferences, logMasterAction } from '../services/master-data.js';
 import { MASTER_CATEGORIES } from '../data/mock-system.js';
 
 const STATUS = ['Hoạt động', 'Ngừng hoạt động'];
-const LOG_OPTS = { module: 'Dữ liệu chủ', category: 'Hoạt động người dùng' };
 
-// Nhóm tự tạo: bốn trường cố định
-const CUSTOM_FIELDS = [
-  { key: 'code', label: 'Mã', required: true, unique: true },
-  { key: 'name', label: 'Tên', required: true },
-  { key: 'note', label: 'Mô tả' },
-  { key: 'status', label: 'Trạng thái', type: 'select', options: STATUS, required: true, def: STATUS[0] },
-];
-const toCat = c => ({ id: c.id, name: c.name, noun: c.name.toLowerCase(), prefix: 'CD', custom: true, fields: CUSTOM_FIELDS });
-const cats = () => [...MASTER_CATEGORIES, ...masterCatsStore.get().map(toCat)];
-const rowsOf = id => masterStore.get()[id] ?? [];
+const cats = () => getCategories();
+const rowsOf = id => getRows(id);
+const names = id => rowsOf(id).filter(r => r.status === STATUS[0]).map(r => r.name);
 
-const names = id => rowsOf(id).filter(r => r.status === 'Hoạt động').map(r => r.name);
-// Trường lấy lựa chọn từ nhóm khác → luôn khớp dữ liệu hiện có
-const LINKED = {
-  products: { uom: () => names('uoms') },
-  materials: { uom: () => names('uoms') },
-  suppliers: { term: () => names('terms') },
-};
-// Nhóm bị tham chiếu: [nhóm đang dùng, trường]
-const REFS = { uoms: [['products', 'uom'], ['materials', 'uom']], terms: [['suppliers', 'term']] };
+const LINKED = { products: { uom: () => names('uoms') }, materials: { uom: () => names('uoms') }, suppliers: { term: () => names('terms') } };
 const USER_STATUS = { active: ['Hoạt động', 'ok'], inactive: ['Ngừng hoạt động', 'neutral'], pending: ['Chờ duyệt', 'warn'] };
 
-const total = c => (c.derived ? usersStore.get().length : rowsOf(c.id).length);
-const usedBy = (cat, row) => (REFS[cat.id] ?? []).reduce((n, [c, k]) => n + rowsOf(c).filter(r => r[k] === row.name).length, 0);
+const total = c => (c.derived ? getEmployees().length : rowsOf(c.id).length);
+const usedBy = (cat, row) => countReferences(cat.id, row.name);
 
 // Nhân viên: lấy từ Quản lý người dùng để không trùng dữ liệu
 function employeesView() {
   const table = createDataTable({
-    rows: usersStore.get().map(u => ({ id: u.id, empId: u.empId, name: u.name, dept: u.dept, position: u.position, status: u.status })),
+    rows: getEmployees(),
     pageSize: 8, searchKeys: ['empId', 'name', 'dept', 'position'],
     columns: [
       { key: 'empId', label: 'Mã NV', sortable: true }, { key: 'name', label: 'Họ và tên', sortable: true },
@@ -69,15 +53,13 @@ export default {
         actions: [{ label: 'Huỷ' }, { label: 'Lưu', variant: 'primary', onClick: () => {
           if (!validateAll([name])) return false;
           if (cur) {
-            masterCatsStore.update(l => l.map(c => (c.id === id ? { ...c, name: name.get() } : c)));
-            logAction('Đổi tên nhóm dữ liệu chủ', name.get(), LOG_OPTS);
+            const result = renameCategory(id, name.get());
+            if (!result.ok) { toast.show({ type: 'error', title: 'Kh\u00f4ng th\u1ec3 \u0111\u1ed5i t\u00ean nh\u00f3m', message: result.message }); return false; }
             toast.show({ type: 'success', title: 'Đã đổi tên nhóm', message: name.get() });
           } else {
-            const newId = `custom-${Date.now().toString(36)}`;
-            masterCatsStore.update(l => [...l, { id: newId, name: name.get() }]);
-            masterStore.update(s => ({ ...s, [newId]: [] }));
-            catId = newId;
-            logAction('Tạo nhóm dữ liệu chủ', name.get(), LOG_OPTS);
+            const result = createCategory(name.get());
+            if (!result.ok) { toast.show({ type: 'error', title: 'Kh\u00f4ng th\u1ec3 th\u00eam nh\u00f3m', message: result.message }); return false; }
+            catId = result.data.id;
             toast.show({ type: 'success', title: 'Đã thêm nhóm', message: name.get() });
           }
           paint(catId);
@@ -93,9 +75,8 @@ export default {
         message: n ? `Xoá nhóm "${cat.name}" cùng ${n} bản ghi bên trong? Hành động này không thể hoàn tác.` : `Xoá nhóm "${cat.name}"?`,
       });
       if (!ok) return;
-      masterCatsStore.update(l => l.filter(c => c.id !== cat.id));
-      masterStore.update(s => { const { [cat.id]: _removed, ...rest } = s; return rest; });
-      logAction('Xoá nhóm dữ liệu chủ', cat.name, LOG_OPTS);
+      const result = removeCategory(cat.id);
+      if (!result.ok) { toast.show({ type: 'error', title: 'Kh\u00f4ng th\u1ec3 xo\u00e1 nh\u00f3m', message: result.message }); return; }
       toast.show({ type: 'success', title: 'Đã xoá nhóm', message: cat.name });
       catId = MASTER_CATEGORIES[0].id;
       paint();
@@ -123,13 +104,12 @@ export default {
           noun: cat.noun, prefix: cat.prefix, fields, exportName: `du-lieu-${cat.id}`,
           tools: ['dup', 'import', 'export', 'add'],
           get: () => rowsOf(cat.id),
-          set: rows => { masterStore.update(s => ({ ...s, [cat.id]: rows })); refreshCounts(); },
+          set: rows => { const result = saveRows(cat.id, rows); if (!result.ok) toast.show({ type: 'error', title: 'Kh\u00f4ng th\u1ec3 l\u01b0u d\u1eef li\u1ec7u', message: result.message }); refreshCounts(); },
+          log: logMasterAction,
           canRemove: r => { const n = usedBy(cat, r); return n ? `Đang được dùng bởi ${n} bản ghi ở nhóm khác.` : ''; },
           afterSave: (prev, next) => {
             if (prev.name === next.name) return;
-            (REFS[cat.id] ?? []).forEach(([c, k]) => masterStore.update(s => ({
-              ...s, [c]: s[c].map(r => (r[k] === prev.name ? { ...r, [k]: next.name } : r)),
-            })));
+            renameReferences(cat.id, prev.name, next.name);
           },
         });
         body.replaceChildren(h('div', { class: 'card' }, title, crud.el));

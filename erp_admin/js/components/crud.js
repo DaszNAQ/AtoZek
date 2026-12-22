@@ -32,7 +32,7 @@ function valueError(f, v) {
 
 // fields: [{ key, label, type: text|email|number|select, options, required, unique, def, list }]
 // tools: 'add' | 'import' | 'export' | 'dup'
-export function createCrud({ noun, prefix, fields, get, set, exportName, tools = ['add', 'export'], dupKey = 'name', pageSize = 8, canRemove, afterSave }) {
+export function createCrud({ noun, prefix, fields, get, set, exportName, tools = ['add', 'export'], dupKey = 'name', pageSize = 8, canRemove, afterSave, log = logAction }) {
   const listFields = fields.filter(f => f.list !== false);
   const maxNum = () => Math.max(0, ...get().map(r => parseInt(String(r.id).split('-').pop(), 10) || 0));
   const nextId = () => `${prefix}-${String(maxNum() + 1).padStart(3, '0')}`;
@@ -75,10 +75,10 @@ export function createCrud({ noun, prefix, fields, get, set, exportName, tools =
           if (cur) {
             set(get().map(r => (r.id === id ? { ...r, ...data, history: [entry('Cập nhật thông tin'), ...(r.history ?? [])] } : r)));
             afterSave?.(cur, { ...cur, ...data });
-            logAction(`Cập nhật ${noun}`, label);
+            log(`Cập nhật ${noun}`, label);
           } else {
             set([{ id: nextId(), ...data, history: [entry('Tạo mới')] }, ...get()]);
-            logAction(`Tạo ${noun}`, label);
+            log(`Tạo ${noun}`, label);
           }
           toast.show({ type: 'success', title: cur ? 'Đã cập nhật' : 'Đã thêm', message: label });
           refresh({ resetPage: !cur });
@@ -95,7 +95,7 @@ export function createCrud({ noun, prefix, fields, get, set, exportName, tools =
     const ok = await confirmDialog({ title: `Xoá ${noun}`, message: `Xoá ${ids.length} bản ghi? Hành động này không thể hoàn tác.`, confirmLabel: 'Xoá', danger: true });
     if (!ok) return false;
     set(get().filter(r => !ids.includes(r.id)));
-    logAction(`Xoá ${noun}`, `${ids.length} bản ghi`);
+    log(`Xoá ${noun}`, `${ids.length} bản ghi`);
     toast.show({ type: 'success', title: 'Đã xoá' });
     refresh();
     return true;
@@ -172,7 +172,7 @@ export function createCrud({ noun, prefix, fields, get, set, exportName, tools =
           let n = maxNum();
           const added = valid.map(d => ({ id: `${prefix}-${String(++n).padStart(3, '0')}`, ...d, history: [entry('Nhập từ tệp CSV')] }));
           set([...added, ...get()]);
-          logAction(`Nhập ${noun} từ CSV`, `${added.length} bản ghi`);
+          log(`Nhập ${noun} từ CSV`, `${added.length} bản ghi`);
           toast.show({ type: 'success', title: 'Đã nhập dữ liệu', message: `${added.length} bản ghi` });
           refresh({ resetPage: true });
         }
