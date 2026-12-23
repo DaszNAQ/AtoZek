@@ -29,7 +29,7 @@ function prefsTab() {
     const cb = (e, key, label) => h('input', { type: 'checkbox', checked: e[key], 'aria-label': `${e.label}: ${label}`,
       onchange: ev => { e[key] = ev.target.checked; sync(); } });
     box.replaceChildren(
-      h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'table perm-table' },
+      h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'B\u1ea3ng quy\u1ec1n th\u00f4ng b\u00e1o', tabindex: '0' }, h('table', { class: 'table perm-table' },
         h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Sự kiện'), h('th', { scope: 'col', class: 'c' }, 'Trong ứng dụng'), h('th', { scope: 'col', class: 'c' }, 'Email'))),
         h('tbody', {}, ...draft.map(e => h('tr', {}, h('th', { scope: 'row' }, e.label),
           h('td', { class: 'c' }, cb(e, 'inapp', 'Trong ứng dụng')), h('td', { class: 'c' }, cb(e, 'email', 'Email'))))))),

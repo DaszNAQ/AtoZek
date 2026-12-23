@@ -124,7 +124,7 @@ export default {
         valid = results.filter(r => !r.errs.length).map(r => r.d);
         preview.replaceChildren(
           h('p', {}, `${valid.length}/${results.length} dòng hợp lệ. Người dùng nhập vào có trạng thái "Chờ duyệt" và vai trò Employee.`),
-          h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'table' },
+          h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'B\u1ea3ng ng\u01b0\u1eddi d\u00f9ng', tabindex: '0' }, h('table', { class: 'table' },
             h('thead', {}, h('tr', {}, ...['#', 'Họ tên', 'Email', 'Kết quả'].map(t => h('th', { scope: 'col' }, t)))),
             h('tbody', {}, ...results.slice(0, 50).map((r, i) => h('tr', {},
               h('td', {}, i + 1), h('td', {}, r.d.name), h('td', {}, r.d.email),
@@ -303,7 +303,7 @@ export default {
       onchange: e => { f[key] = e.target.value; refresh({ resetPage: true }); } },
       h('option', { value: '' }, label), ...options.map(([v, t]) => h('option', { value: v }, t)));
 
-    const count = h('strong', {});
+    const count = h('strong', { 'aria-live': 'polite', 'aria-atomic': 'true' });
     const bulk = h('div', { class: 'bulkbar', role: 'region', 'aria-label': 'Thao tác hàng loạt', hidden: true }, count,
       button('Kích hoạt', { size: 'sm', onClick: () => setStatus(table.getSelected(), 'active') }),
       button('Vô hiệu hoá', { size: 'sm', onClick: () => setStatus(table.getSelected(), 'inactive') }),

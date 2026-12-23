@@ -197,7 +197,7 @@ export default {
       }
 
       function table(m) {
-        return h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'table perm-table' },
+        return h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'B\u1ea3ng ma tr\u1eadn quy\u1ec1n', tabindex: '0' }, h('table', { class: 'table perm-table' },
           h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Chức năng'),
             ...ACTIONS.map(a => h('th', { scope: 'col', class: 'c' }, a.label)), h('th', { scope: 'col', class: 'c' }, 'Tất cả'))),
           h('tbody', {}, ...m.subs.flatMap(sb => {

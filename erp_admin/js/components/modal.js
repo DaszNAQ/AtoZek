@@ -7,6 +7,7 @@ let uid = 0;
 // variant: 'dialog' (giữa màn hình) | 'drawer' (trượt từ phải)
 // actions: [{ label, variant, onClick }] — onClick trả về false thì không đóng.
 export function openModal({ title, body, actions = [], variant = 'dialog' }) {
+  const opener = document.activeElement;
   const titleId = `modal-title-${++uid}`;
   const dlg = h('dialog', { class: `modal modal--${variant}`, 'aria-labelledby': titleId });
   dlg.append(
@@ -19,7 +20,12 @@ export function openModal({ title, body, actions = [], variant = 'dialog' }) {
         variant: a.variant || 'secondary',
         onClick: () => { if (a.onClick?.() !== false) dlg.close(); },
       }))) : null);
-  dlg.addEventListener('close', () => dlg.remove());
+  dlg.addEventListener('close', () => {
+    dlg.remove();
+    const hiddenMenu = opener?.closest('.dropdown__menu[hidden]');
+    const fallback = hiddenMenu?.parentElement?.querySelector('[aria-haspopup]');
+    (hiddenMenu ? fallback : opener)?.focus?.();
+  });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
   dlg.showModal();
@@ -37,6 +43,7 @@ export function confirmDialog({ title, message, confirmLabel = 'Xác nhận', da
         { label: confirmLabel, variant: danger ? 'danger' : 'primary', onClick: () => { ok = true; } },
       ],
     });
+    dlg.querySelector('.modal__foot button')?.focus();
     dlg.addEventListener('close', () => resolve(ok));
   });
 }

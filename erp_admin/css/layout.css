@@ -255,3 +255,56 @@
     display: none
   }
 }
+/* Skip link and keyboard focus */
+.skip-link {
+  position: fixed;
+  z-index: 120;
+  top: 8px;
+  left: 8px;
+  padding: 10px 14px;
+  transform: translateY(-160%);
+  border-radius: var(--r-md);
+  background: #fff;
+  color: var(--primary-ink);
+  box-shadow: var(--shadow-md)
+}
+
+.skip-link:focus {
+  transform: none
+}
+
+.sidebar :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--primary)
+}
+
+@media (max-width:900px) {
+  .topbar {
+    gap: 8px;
+    padding: 0 12px
+  }
+
+  .topbar__actions {
+    flex: none
+  }
+
+  .search {
+    min-width: 0;
+    margin-left: 0
+  }
+}
+
+@media (max-width:420px) {
+  .topbar {
+    padding: 0 8px
+  }
+
+  .content {
+    padding: 12px
+  }
+
+  .page-header__actions {
+    width: 100%
+  }
+}

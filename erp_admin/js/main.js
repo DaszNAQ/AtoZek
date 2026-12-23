@@ -14,10 +14,12 @@ const mobile = matchMedia('(max-width: 900px)');
 const sidebar = createSidebar({ onNavigate: () => app.classList.remove('nav-open') });
 const topbar = createTopbar({ onMenu: toggleMenu });
 const content = h('main', { class: 'content', id: 'main', tabindex: '-1' });
+const routeAnnouncement = h('span', { class: 'sr-only', 'aria-live': 'polite', 'aria-atomic': 'true' });
 
 app.append(
+  h('a', { class: 'skip-link', href: '#main' }, 'B\u1ecf qua \u0111\u1ebfn n\u1ed9i dung ch\u00ednh'),
   sidebar.el,
-  h('div', { class: 'workspace' }, topbar.el, content,
+  h('div', { class: 'workspace' }, topbar.el, routeAnnouncement, content,
   h('footer', { class: 'app-footer' }, 'Giao diện quản trị mô phỏng, không có máy chủ phía sau.')),
   h('div', { class: 'backdrop', onclick: () => app.classList.remove('nav-open') }));
 

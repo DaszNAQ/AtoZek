@@ -18,7 +18,7 @@ export function createSidebar({ onNavigate }) {
     h('div', { class: 'brand' },
       h('span', { class: 'brand__logo', 'aria-hidden': 'true' }, 'E'),
       h('span', { class: 'brand__name' }, 'ERP Admin')),
-    h('nav', {}, ...groups));
+    h('nav', { 'aria-label': 'Li?n k?t m?n h?nh qu?n tr?' }, ...groups));
 
   return {
     el,
@@ -31,7 +31,10 @@ export function createSidebar({ onNavigate }) {
     },
     // Khi thu gọn, hiện tên mục dưới dạng tooltip
     setCollapsed(on) {
-      links.forEach(a => (on ? a.setAttribute('title', a.dataset.label) : a.removeAttribute('title')));
+      links.forEach(a => {
+        if (on) { a.setAttribute('title', a.dataset.label); a.setAttribute('aria-label', a.dataset.label); }
+        else { a.removeAttribute('title'); a.removeAttribute('aria-label'); }
+      });
     },
   };
 }

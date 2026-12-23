@@ -155,7 +155,7 @@ export function createCrud({ noun, prefix, fields, get, set, exportName, tools =
       valid = results.filter(r => !r.errs.length).map(r => r.data);
       preview.replaceChildren(
         h('p', {}, `${valid.length}/${results.length} dòng hợp lệ.`),
-        h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'table' },
+        h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'B\u1ea3ng d\u1eef li\u1ec7u nh\u1eadp', tabindex: '0' }, h('table', { class: 'table' },
           h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, '#'), h('th', { scope: 'col' }, fields[0].label), h('th', { scope: 'col' }, fields[1]?.label ?? ''), h('th', { scope: 'col' }, 'Kết quả'))),
           h('tbody', {}, ...results.slice(0, 50).map((r, i) => h('tr', {},
             h('td', {}, i + 1), h('td', {}, r.data[fields[0].key]), h('td', {}, fields[1] ? r.data[fields[1].key] : ''),
@@ -221,7 +221,7 @@ export function createCrud({ noun, prefix, fields, get, set, exportName, tools =
     { key: 'actions', label: 'Thao tác', render: rowMenu },
   ];
 
-  const count = h('strong', {});
+  const count = h('strong', { 'aria-live': 'polite', 'aria-atomic': 'true' });
   const bulk = h('div', { class: 'bulkbar', role: 'region', 'aria-label': 'Thao tác hàng loạt', hidden: true }, count,
     button('Xoá', { size: 'sm', variant: 'danger', onClick: () => remove(table.getSelected()) }),
     button('Bỏ chọn', { size: 'sm', variant: 'ghost', onClick: () => table.clearSelection() }));

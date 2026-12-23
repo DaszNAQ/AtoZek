@@ -65,7 +65,7 @@ export default {
     const root = h('div', { class: 'stack' });
     let table = null;
     let draft = null, isNew = false, dirty = false, selId = null, hf = null;
-    let flowBox, propsBox;
+    let flowBox, propsBox, flowStatus;
 
     const rowsOf = () => all().map(w => ({ ...w, steps: w.nodes.filter(n => n.type === 'approval').length, statusLabel: STATUS[w.status][0] }));
     const refresh = () => table?.setRows(rowsOf());
@@ -165,11 +165,12 @@ export default {
       ['input', 'change'].forEach(ev => header.addEventListener(ev, () => { dirty = true; }));
 
       flowBox = h('div', { class: 'card' });
+      flowStatus = h('span', { class: 'sr-only', 'aria-live': 'polite', 'aria-atomic': 'true' });
       propsBox = h('div', {});
       root.replaceChildren(
         pageHeader({ title: isNew ? 'Tạo quy trình' : 'Thiết kế quy trình', description: 'Chọn một bước trong sơ đồ để chỉnh sửa. Bước đầu và cuối cố định.',
           actions: [button('Quay lại', { onClick: back }), button('Lưu quy trình', { variant: 'primary', onClick: save })] }),
-        header, h('div', { class: 'designer' }, flowBox, propsBox));
+        header, h('div', { class: 'designer' }, flowBox, propsBox), flowStatus);
       paintFlow();
     }
 
@@ -210,6 +211,7 @@ export default {
 
     function move(i, d) {
       [draft.nodes[i], draft.nodes[i + d]] = [draft.nodes[i + d], draft.nodes[i]];
+      if (flowStatus) flowStatus.textContent = `B\u01b0\u1edbc ${i + d + 1}: ${draft.nodes[i + d].label}`;
       dirty = true;
       paintFlow(true);
     }

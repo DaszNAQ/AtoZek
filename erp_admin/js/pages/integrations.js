@@ -150,7 +150,7 @@ export default {
     const errorsTab = () => {
       const all = list().flatMap(i => i.errors.map(e => ({ ...e, name: i.name }))).sort((a, b) => b.ts - a.ts);
       return all.length
-        ? h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'table' },
+        ? h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'B\u1ea3ng t\u00edch h\u1ee3p', tabindex: '0' }, h('table', { class: 'table' },
           h('thead', {}, h('tr', {}, ...['Thời gian', 'Kết nối', 'Nội dung lỗi'].map(t => h('th', { scope: 'col' }, t)))),
           h('tbody', {}, ...all.map(e => h('tr', {}, h('td', {}, e.time), h('td', {}, e.name), h('td', {}, e.message))))))
         : emptyState({ title: 'Không có lỗi', message: 'Chưa có kết nối nào ghi nhận lỗi.' });

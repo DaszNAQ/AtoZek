@@ -77,7 +77,7 @@ export default {
                 h('span', { class: 'grow' }, h('strong', {}, who), ` ${what}`), h('span', { class: 'muted' }, when))))),
 
           card('Thao tác quản trị gần đây', 'col-8',
-            h('div', { class: 'table-wrap', tabindex: '0' }, h('table', { class: 'table' },
+            h('div', { class: 'table-wrap', role: 'region', 'aria-label': 'B\u1ea3ng ho\u1ea1t \u0111\u1ed9ng', tabindex: '0' }, h('table', { class: 'table' },
               h('thead', {}, h('tr', {}, ...['Thời gian', 'Người thực hiện', 'Hành động', 'Đối tượng'].map(t => h('th', { scope: 'col' }, t)))),
               h('tbody', {}, ...activity.map(a => h('tr', {}, h('td', {}, a.time), h('td', {}, a.actor), h('td', {}, a.action), h('td', {}, a.target))))))),
 

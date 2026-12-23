@@ -36,5 +36,34 @@ export function lineChart({ labels, series, label }) {
     sr.values.forEach((v, i) =>
       svg.append(s('circle', { cx: x(i), cy: y(v), r: 3, fill: CHART_COLORS[si] }, s('title', {}, `${sr.name}: ${v}`))));
   });
-  return svg;
+  const wrap = document.createElement('div');
+  wrap.className = 'chart';
+  const table = document.createElement('table');
+  table.className = 'sr-only';
+  const caption = document.createElement('caption');
+  caption.textContent = label;
+  table.append(caption);
+  const header = document.createElement('tr');
+  ['Thời điểm', ...series.map(item => item.name)].forEach(text => {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = text;
+    header.append(cell);
+  });
+  const thead = document.createElement('thead');
+  thead.append(header);
+  const tbody = document.createElement('tbody');
+  labels.forEach((time, i) => {
+    const row = document.createElement('tr');
+    [time, ...series.map(item => item.values[i])].forEach((value, index) => {
+      const cell = document.createElement(index === 0 ? 'th' : 'td');
+      if (!index) cell.scope = 'row';
+      cell.textContent = value;
+      row.append(cell);
+    });
+    tbody.append(row);
+  });
+  table.append(thead, tbody);
+  wrap.append(svg, table);
+  return wrap;
 }

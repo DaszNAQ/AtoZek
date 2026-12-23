@@ -7,15 +7,28 @@ export function createDropdown({ trigger, menu, align = 'right', fixed = false }
   menu.classList.add('dropdown__menu');
   if (align === 'left') menu.classList.add('dropdown__menu--left');
   menu.hidden = true;
+  menu.setAttribute('role', 'menu');
+  menu.querySelectorAll('button, a').forEach(item => item.setAttribute('role', 'menuitem'));
   trigger.setAttribute('aria-haspopup', 'true');
   trigger.setAttribute('aria-expanded', 'false');
 
   const onDoc = e => { if (!wrap.contains(e.target)) close(); };
-  const onKey = e => { if (e.key === 'Escape') { close(); trigger.focus(); } };
+  const onKey = e => {
+    const items = [...menu.querySelectorAll('[role=menuitem]:not(:disabled)')];
+    const current = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { close(); trigger.focus(); }
+    else if (e.key === 'Tab') close();
+    else if (items.length && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+        : (current + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items[next].focus();
+    }
+  };
   function place() {
     if (!fixed) return;
     const r = trigger.getBoundingClientRect();
-    Object.assign(menu.style, { position: 'fixed', top: `${r.bottom + 4}px`, right: `${innerWidth - r.right}px`, left: 'auto' });
+    Object.assign(menu.style, { position: 'fixed', top: `${Math.min(r.bottom + 4, innerHeight - 48)}px`, right: `${Math.max(8, innerWidth - r.right)}px`, left: 'auto' });
   }
   function close() {
     menu.hidden = true;
@@ -32,6 +45,7 @@ export function createDropdown({ trigger, menu, align = 'right', fixed = false }
     document.addEventListener('click', onDoc);
     document.addEventListener('keydown', onKey);
     if (fixed) addEventListener('scroll', close, true);
+    menu.querySelector('[role=menuitem]:not(:disabled)')?.focus();
   });
   menu.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
   return wrap;

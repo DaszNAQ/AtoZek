@@ -27,7 +27,7 @@ export function selectField({ label, options, value = '', required = false }) {
   const id = `f${++n}`;
   const opts = options.map(o => (typeof o === 'string' ? { value: o, label: o } : o));
   if (required && !value) opts.unshift({ value: '', label: 'Chọn…' });
-  const select = h('select', { id, class: 'input', 'aria-describedby': `${id}-err` },
+  const select = h('select', { id, class: 'input', 'aria-describedby': `${id}-err`, 'aria-required': required ? 'true' : null },
     ...opts.map(o => h('option', { value: o.value, selected: o.value === value }, o.label)));
   const err = h('div', { class: 'field__error', id: `${id}-err`, role: 'alert' });
   return {
